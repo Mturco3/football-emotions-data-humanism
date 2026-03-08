@@ -1,0 +1,677 @@
+/* ================================================================
+   EMOTIONS IN 22 PEOPLE AROUND A BALL — STYLESHEET
+   ================================================================ */
+
+/* === SECTION: CSS CUSTOM PROPERTIES === */
+:root {
+    /* Colors - Stadium at Night Palette */
+    --color-bg-dark: #0a2e1a;
+    --color-bg-dark-alt: #0d3320;
+    --color-chalk: #f5f0e8;
+    --color-gold: #f0c040;
+    
+    /* Emotion Colors */
+    --color-happy: #10B981;
+    --color-sad: #2563EB;
+    --color-entertained: #A855F7;
+    --color-neutral: #9aa5b4;
+    
+    /* Typography */
+    --font-heading: "Bebas Neue", sans-serif;
+    --font-body: "DM Sans", sans-serif;
+    
+    /* Sizes */
+    --size-header-main: clamp(2rem, 6vw, 5rem);
+    --size-header-sub: clamp(0.9rem, 2vw, 1.2rem);
+    --size-label: 1rem;
+    --size-input: 1.2rem;
+    
+    /* Spacing */
+    --space-section: clamp(2rem, 5vw, 4rem);
+    --space-element: clamp(1rem, 2vw, 2rem);
+}
+
+/* === SECTION: RESET & BASE STYLES === */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--color-bg-dark);
+    color: var(--color-chalk);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding: var(--space-section) 0.25rem;
+}
+
+/* === SECTION: HEADER === */
+header {
+    text-align: center;
+    margin-bottom: var(--space-section);
+}
+
+.main-title {
+    font-family: var(--font-heading);
+    font-size: var(--size-header-main);
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+    animation: floodlightGlow 2.5s ease-in forwards, fadeIn 1s ease-out;
+}
+
+@keyframes floodlightGlow {
+    0% {
+        text-shadow: none;
+    }
+    100% {
+        text-shadow: 0 0 20px var(--color-gold),
+                     0 0 40px rgba(240, 192, 64, 0.5),
+                     0 0 60px rgba(240, 192, 64, 0.3);
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.subtitle {
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: var(--size-header-sub);
+    color: rgba(245, 240, 232, 0.8);
+    animation: fadeIn 1s ease-out 0.3s both;
+}
+
+/* === SECTION: MATCH SELECTOR === */
+#selector {
+    position: relative;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: var(--space-section);
+}
+
+#selector label {
+    font-family: var(--font-heading);
+    font-size: var(--size-label);
+    letter-spacing: 0.15em;
+    color: var(--color-gold);
+}
+
+.selector-input-wrap {
+    position: relative;
+    max-width: 560px;
+    width: 100%;
+}
+
+#match-clear {
+    position: absolute;
+    right: 0.8rem;
+    top: 50%;
+    transform: translateY(-50%) rotate(0.5deg);
+    background: none;
+    border: none;
+    color: var(--color-bg-dark);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 0.3rem;
+    opacity: 0.5;
+    font-family: var(--font-body);
+}
+
+#match-clear:hover {
+    opacity: 1;
+}
+
+#match-input {
+    width: 100%;
+    padding: 1.3rem 3.5rem 1.3rem 2rem;
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    color: var(--color-bg-dark);
+    background: var(--color-chalk);
+    border: none;
+    border-left: 3px dashed var(--color-gold);
+    border-radius: 0;
+    transform: rotate(-0.5deg);
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+#match-input::placeholder {
+    color: rgba(10, 46, 26, 0.5);
+}
+
+#match-input:focus {
+    outline: none;
+    transform: rotate(0deg);
+    box-shadow: 0 4px 20px rgba(240, 192, 64, 0.4);
+}
+
+/* === SECTION: MAIN 2-BLOCK LAYOUT === */
+#main-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.5rem;
+    max-width: 100%;
+    margin: 0 80px 50px 80px;
+    padding: 0;
+}
+
+/* Left block: scatterplot */
+#left-block {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+#scatterplot-area {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: stretch;
+}
+
+#scatterplot-area .section-title {
+    text-align: center;
+}
+
+#scatterplot-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 720 / 480;
+    border: 2px solid rgba(245, 240, 232, 0.3);
+    border-radius: 4px;
+}
+
+/* Right wrapper: mirrors #left-block */
+#right-wrapper {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+#right-wrapper .section-title {
+    text-align: center;
+}
+
+/* Right block: pitch container */
+#right-block {
+    display: block;
+    border: 2px solid rgba(245, 240, 232, 0.3);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.section-title {
+    font-family: var(--font-heading);
+    font-size: clamp(1.7rem, 3vw, 2.1rem);
+    color: var(--color-gold);
+    letter-spacing: 0.1em;
+    margin: 0;
+}
+
+/* Scatterplot dot styles */
+.scatter-dot {
+    transition: r 0.3s ease, stroke-width 0.3s ease;
+}
+
+.scatter-dot:hover {
+    filter: brightness(1.3);
+}
+
+/* Scatter axis draw — reuses .drawLine keyframe from pitch */
+.scatter-axis-line {
+    animation: drawLine 0.9s ease-out forwards;
+}
+.sl-x { animation-delay: 0.1s; }
+.sl-y { animation-delay: 0.1s; }
+
+/* Scatter grid lines & labels */
+@keyframes scatterFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.scatter-grid-line {
+    opacity: 0;
+    animation: scatterFadeIn 0.4s ease-out forwards;
+}
+
+.scatter-label {
+    opacity: 0;
+    animation: scatterFadeIn 0.4s ease-out forwards;
+}
+
+/* Scatter dot entrance */
+@keyframes scatterDotIn {
+    0%   { transform: scale(0); }
+    65%  { transform: scale(1.25); }
+    100% { transform: scale(1); }
+}
+
+.scatter-dot-enter {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: scatterDotIn 0.5s ease-out both;
+}
+
+/* === SECTION: PITCH AREA === */
+#pitch-area {
+    position: relative;
+    z-index: 1;
+    display: block;
+}
+
+#pitch-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 720 / 480;
+    filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.5));
+}
+
+/* Pitch line animations */
+.draw-line {
+    animation: drawLine 1.5s ease-out forwards;
+}
+
+.dl-1 { animation-delay: 0.1s; }
+.dl-2 { animation-delay: 0.3s; }
+.dl-3 { animation-delay: 0.5s; }
+.dl-4 { animation-delay: 0.7s; }
+.dl-5 { animation-delay: 0.85s; }
+.dl-6 { animation: fadeIn 0.3s ease-out 0.9s forwards; }
+.dl-7 { animation-delay: 1.05s; }
+.dl-8 { animation-delay: 1.2s; }
+.dl-9 { animation: fadeIn 0.3s ease-out 1.3s forwards; }
+.dl-10 { animation-delay: 1.5s; }
+.dl-11 { animation-delay: 1.55s; }
+.dl-12 { animation-delay: 1.6s; }
+.dl-13 { animation-delay: 1.65s; }
+
+/* Net line animations (separate from pitch lines) */
+.net-line {
+    opacity: 0;
+    animation: netAppear 0.35s ease-out forwards;
+}
+.nl-left { animation-delay: 2.05s; }
+.nl-right { animation-delay: 2.5s; }
+
+@keyframes netAppear {
+    to { opacity: 1; }
+}
+
+@keyframes drawLine {
+    to { stroke-dashoffset: 0; }
+}
+
+/* Emotion overlay transition */
+#emotionOverlay {
+    transition: fill 0.9s ease, opacity 0.9s ease;
+}
+
+/* Badge animations */
+#badge-home, #badge-away {
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+/* Player figure styles */
+.player-figure {
+    opacity: 0;
+    animation: popIn 0.4s ease-out forwards;
+}
+
+@keyframes popIn {
+    0% {
+        opacity: 0;
+        transform: scale(0);
+    }
+    60% {
+        transform: scale(1.1);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Goal ball animations */
+.goal-ball {
+    opacity: 0;
+    animation: ballPopIn 0.5s ease-out forwards;
+}
+
+@keyframes ballPopIn {
+    0% {
+        opacity: 0;
+        transform: scale(0);
+    }
+    60% {
+        transform: scale(1.15);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* === SECTION: LEGEND === */
+#legend-section {
+    grid-column: 1 / -1;
+    padding: clamp(0.75rem, 1.5vw, 1.2rem) clamp(1rem, 2vw, 2rem);
+    border: 2px solid rgba(245, 240, 232, 0.3);
+    border-radius: 4px;
+    background: rgba(10, 46, 26, 0.4);
+    display: flex;
+    align-items: center;
+}
+
+.legend-grid {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: stretch;
+    gap: 0;
+    width: 100%;
+}
+
+.legend-item {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    text-align: left;
+    padding: 0 1rem;
+}
+
+.legend-icon {
+    flex-shrink: 0;
+}
+
+.legend-description {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.legend-label {
+    font-family: var(--font-heading);
+    font-size: clamp(1rem, 2vw, 1.15rem);
+    color: var(--color-gold);
+    letter-spacing: 0.05em;
+}
+
+.legend-detail {
+    font-family: var(--font-body);
+    font-size: clamp(0.85rem, 1.8vw, 0.95rem);
+    color: rgba(245, 240, 232, 0.8);
+    line-height: 1.4;
+}
+
+.legend-goals-item,
+.legend-fantasy-item,
+.legend-emotions-item {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.legend-emotions-item {
+    border-left: 1px solid rgba(245, 240, 232, 0.2);
+    border-right: 1px solid rgba(245, 240, 232, 0.2);
+}
+
+.emotions-grid {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    margin-top: 0;
+    align-items: center;
+}
+
+.emotion-swatch {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.emotion-color {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid rgba(245, 240, 232, 0.4);
+}
+
+.emotion-name {
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 2vw, 1.1rem);
+    color: var(--color-chalk);
+}
+
+/* === SECTION: TIMELINE === */
+#timeline {
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+#timeline h2 {
+    font-family: var(--font-heading);
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    letter-spacing: 0.12em;
+    color: var(--color-gold);
+    margin-bottom: var(--space-element);
+}
+
+#timeline-container {
+    position: relative;
+}
+
+#timeline-svg {
+    width: 100%;
+    height: auto;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.timeline-dot {
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.timeline-dot:hover {
+    filter: brightness(1.3);
+}
+
+.timeline-dot.selected {
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        stroke-width: 3;
+        stroke-opacity: 0.8;
+    }
+    50% {
+        stroke-width: 6;
+        stroke-opacity: 1;
+    }
+}
+
+#timeline-labels {
+    display: flex;
+    justify-content: space-around;
+    max-width: 900px;
+    margin: 1rem auto 0;
+    padding: 0 50px;
+}
+
+.timeline-label {
+    font-family: var(--font-body);
+    font-size: clamp(0.65rem, 1.2vw, 0.8rem);
+    color: rgba(245, 240, 232, 0.6);
+    text-align: center;
+}
+
+/* Tooltip */
+.timeline-tooltip {
+    position: absolute;
+    background: rgba(10, 46, 26, 0.95);
+    border: 2px solid var(--color-gold);
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    color: var(--color-chalk);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 100;
+    white-space: nowrap;
+}
+
+.timeline-tooltip.visible {
+    opacity: 1;
+}
+
+.timeline-tooltip strong {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    display: block;
+    margin-bottom: 0.25rem;
+    letter-spacing: 0.05em;
+}
+
+/* === SECTION: RESPONSIVE DESIGN === */
+@media (max-width: 1024px) {
+    #section-headings {
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .section-title:first-child,
+    .section-title:last-child {
+        flex: 1;
+        text-align: center;
+    }
+    
+    #pitch-legend-container {
+        flex-direction: column;
+        gap: 2rem;
+    }
+    
+    .legend-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+    }
+    
+    .legend-emotions-item,
+    .legend-involvement-item,
+    .legend-goals-item,
+    .legend-fantasy-item {
+        border-top: none;
+        padding-top: 0;
+    }
+    
+    .emotions-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1.2rem;
+    }
+}
+
+@media (max-width: 840px) {
+    #main-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: clamp(1rem, 3vw, 2rem) clamp(0.75rem, 3vw, 1.5rem);
+    }
+    
+    .main-title {
+        font-size: clamp(1.5rem, 5vw, 3rem);
+        letter-spacing: 0.06em;
+    }
+    
+    #match-input {
+        font-size: 1rem;
+        padding: 0.85rem 1.2rem;
+    }
+    
+    .legend-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .legend-icon {
+        width: 45px;
+        height: 45px;
+    }
+    
+    .emotions-grid {
+        gap: 1rem;
+    }
+    
+    .emotion-color {
+        width: 20px;
+        height: 20px;
+    }
+    
+    #timeline-labels {
+        padding: 0 30px;
+    }
+    
+    .timeline-label {
+        font-size: 0.65rem;
+    }
+}
+
+@media (max-width: 480px) {
+    :root {
+        --space-section: 1.5rem;
+        --space-element: 1rem;
+    }
+    
+    .main-title {
+        font-size: 1.75rem;
+        word-spacing: 100vw;
+    }
+    
+    .subtitle {
+        font-size: 0.85rem;
+    }
+    
+    #timeline h2 {
+        font-size: 1.5rem;
+    }
+}
+
+/* === SECTION: UTILITY CLASSES === */
+.hidden {
+    display: none !important;
+}
+
+.no-select {
+    user-select: none;
+}

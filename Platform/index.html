@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotions in 22 People Around a Ball</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <h1 class="main-title">EMOTIONS IN 22 PEOPLE AROUND A BALL</h1>
+        <p class="subtitle">A personal diary of 11 football nights</p>
+    </header>
+
+    <!-- MATCH SELECTOR -->
+    <section id="selector">
+        <label for="match-input">SELECT A MATCH</label>
+        <div class="selector-input-wrap">
+            <input type="text" id="match-input" list="match-list" placeholder="Type or select a match...">
+            <button id="match-clear" type="button" aria-label="Clear selection">&#215;</button>
+        </div>
+        <datalist id="match-list">
+            <!-- Options populated by JavaScript -->
+        </datalist>
+    </section>
+
+    <!-- MAIN LAYOUT: TWO BLOCKS -->
+    <div id="main-layout">
+
+        <!-- LEGEND BAR: spans both columns -->
+        <section id="legend-section">
+        <div class="legend-grid">
+            <div class="legend-item legend-goals-item">
+                <div class="legend-description">
+                    <span class="legend-label">Goals Scored</span>
+                </div>
+                <svg width="40" height="40" viewBox="0 0 50 50" class="legend-icon">
+                    <circle cx="25" cy="25" r="13" fill="#f5f0e8" stroke="#333" stroke-width="1"/>
+                    <polygon points="25,17 29,20 27.5,25 22.5,25 21,20" fill="#333"/>
+                </svg>
+            </div>
+
+            <div class="legend-item legend-emotions-item">
+                <div class="legend-description">
+                    <span class="legend-label">Emotional State</span>
+                </div>
+                <div class="emotions-grid">
+                    <div class="emotion-swatch">
+                        <div class="emotion-color" style="background-color: #10B981;"></div>
+                        <span class="emotion-name">Happy</span>
+                    </div>
+                    <div class="emotion-swatch">
+                        <div class="emotion-color" style="background-color: #2563EB;"></div>
+                        <span class="emotion-name">Sad</span>
+                    </div>
+                    <div class="emotion-swatch">
+                        <div class="emotion-color" style="background-color: #A855F7;"></div>
+                        <span class="emotion-name">Entertained</span>
+                    </div>
+                    <div class="emotion-swatch">
+                        <div class="emotion-color" style="background-color: #9aa5b4;"></div>
+                        <span class="emotion-name">Neutral</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="legend-item legend-fantasy-item">
+                <div class="legend-description">
+                    <span class="legend-label">Fantasy Players</span>
+                </div>
+                <svg width="40" height="40" viewBox="0 0 50 50" class="legend-icon">
+                    <circle cx="25" cy="17" r="5" fill="#f5f0e8"/>
+                    <rect x="20.5" y="22" width="9" height="13" fill="#f5f0e8" rx="2"/>
+                    <line x1="22" y1="35" x2="21" y2="43" stroke="#f5f0e8" stroke-width="2.5"/>
+                    <line x1="28" y1="35" x2="29" y2="43" stroke="#f5f0e8" stroke-width="2.5"/>
+                </svg>
+            </div>
+        </div>
+        </section>
+
+        <!-- LEFT BLOCK: SCATTERPLOT -->
+        <div id="left-block">
+            <section id="scatterplot-area">
+                <h2 class="section-title">MY EMOTIONAL SEASON</h2>
+                <svg id="scatterplot-svg" viewBox="0 0 400 267" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Background -->
+                    <rect x="0" y="0" width="400" height="267" fill="rgba(10,46,26,0.4)" rx="4"/>
+                    <!-- Axes drawn by JS -->
+                    <g id="scatter-axes"></g>
+                    <!-- Data points drawn by JS -->
+                    <g id="scatter-dots"></g>
+                </svg>
+            </section>
+        </div>
+
+        <!-- RIGHT BLOCK: PITCH + LEGEND -->
+        <div id="right-wrapper">
+            <h2 class="section-title">MATCH INSIGHTS</h2>
+            <div id="right-block">
+        <section id="pitch-area">
+        <svg viewBox="0 0 720 480" id="pitch-svg" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <!-- Grass stripe pattern -->
+                <pattern id="grassPattern" patternUnits="userSpaceOnUse" width="80" height="480">
+                    <rect x="0" y="0" width="40" height="480" fill="#0a2e1a"/>
+                    <rect x="40" y="0" width="40" height="480" fill="#0d3320"/>
+                </pattern>
+                
+                <!-- Drop shadow filter for badges -->
+                <filter id="badge-shadow">
+                    <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.4"/>
+                </filter>
+            </defs>
+            
+            <!-- Grass background -->
+            <rect x="0" y="0" width="720" height="480" fill="url(#grassPattern)"/>
+            
+            <!-- Emotion overlay tint -->
+            <rect id="emotionOverlay" x="0" y="0" width="720" height="480" fill="transparent" opacity="0"/>
+            
+            <!-- Pitch lines (animated on load) -->
+            <g id="pitch-lines" stroke="#f5f0e8" stroke-width="2" fill="none" stroke-linecap="round">
+                <!-- Outer boundary -->
+                <rect class="draw-line dl-1" x="30" y="24" width="660" height="432" stroke-dasharray="2184" stroke-dashoffset="2184"/>
+                
+                <!-- Halfway line -->
+                <line class="draw-line dl-2" x1="360" y1="24" x2="360" y2="456" stroke-dasharray="432" stroke-dashoffset="432"/>
+                
+                <!-- Center circle -->
+                <circle class="draw-line dl-3" cx="360" cy="240" r="70" stroke-dasharray="440" stroke-dashoffset="440"/>
+                
+                <!-- Left penalty box: 104px wide × 252px tall, centered (y=114..366) -->
+                <rect class="draw-line dl-4" x="30" y="114" width="104" height="252" stroke-dasharray="712" stroke-dashoffset="712"/>
+                
+                <!-- Left penalty arc (D): penalty spot at cx=134, arc outside box -->
+                <path class="draw-line dl-5" d="M134,184 A56,56 0 0,1 134,296" stroke-dasharray="176" stroke-dashoffset="176"/>
+                
+                <!-- Left penalty spot -->
+                <circle class="draw-line dl-6" cx="134" cy="240" r="3.5" fill="#f5f0e8" opacity="0"/>
+                
+                <!-- Right penalty box: mirror -->
+                <rect class="draw-line dl-7" x="586" y="114" width="104" height="252" stroke-dasharray="712" stroke-dashoffset="712"/>
+                
+                <!-- Right penalty arc (D) -->
+                <path class="draw-line dl-8" d="M586,184 A56,56 0 0,0 586,296" stroke-dasharray="176" stroke-dashoffset="176"/>
+                
+                <!-- Right penalty spot -->
+                <circle class="draw-line dl-9" cx="586" cy="240" r="3.5" fill="#f5f0e8" opacity="0"/>
+                
+                <!-- Left net (protrudes LEFT outside boundary x=0..30, centered y=204..276) -->
+                <line class="net-line nl-left" x1="30" y1="204" x2="0" y2="204" stroke-width="2.5"/>
+                <line class="net-line nl-left" x1="0" y1="204" x2="0" y2="276" stroke-width="2.5"/>
+                <line class="net-line nl-left" x1="0" y1="276" x2="30" y2="276" stroke-width="2.5"/>
+                
+                <!-- Right net (protrudes RIGHT outside boundary x=690..720, centered y=204..276) -->
+                <line class="net-line nl-right" x1="690" y1="204" x2="720" y2="204" stroke-width="2.5"/>
+                <line class="net-line nl-right" x1="720" y1="204" x2="720" y2="276" stroke-width="2.5"/>
+                <line class="net-line nl-right" x1="720" y1="276" x2="690" y2="276" stroke-width="2.5"/>
+                
+                <!-- Corner arcs -->
+                <path class="draw-line dl-10" d="M 30 38 A 14 14 0 0 0 44 24" stroke-dasharray="22" stroke-dashoffset="22"/>
+                <path class="draw-line dl-11" d="M 676 24 A 14 14 0 0 0 690 38" stroke-dasharray="22" stroke-dashoffset="22"/>
+                <path class="draw-line dl-12" d="M 44 456 A 14 14 0 0 0 30 442" stroke-dasharray="22" stroke-dashoffset="22"/>
+                <path class="draw-line dl-13" d="M 690 442 A 14 14 0 0 0 676 456" stroke-dasharray="22" stroke-dashoffset="22"/>
+            </g>
+            
+            <!-- Team badges -->
+            <g id="badge-home" opacity="0">
+                <circle cx="200" cy="240" r="45" fill="rgba(10,46,26,0.7)" stroke="#f5f0e8" stroke-width="2"/>
+                <text x="200" y="248" font-family="Bebas Neue" font-size="24" fill="#f5f0e8" text-anchor="middle">TM</text>
+            </g>
+            
+            <g id="badge-away" opacity="0">
+                <circle cx="520" cy="240" r="45" fill="rgba(10,46,26,0.7)" stroke="#f5f0e8" stroke-width="2"/>
+                <text x="520" y="248" font-family="Bebas Neue" font-size="24" fill="#f5f0e8" text-anchor="middle">TM</text>
+            </g>
+            
+            <!-- Player figures container -->
+            <g id="player-figures"></g>
+            
+            <!-- Goal indicators -->
+            <g id="goals-left"></g>
+            <g id="goals-right"></g>
+            
+            <!-- Center circle involvement indicator -->
+            <g id="involvement-display">
+                <!-- Progress arc (drawn by JS) -->
+                <circle id="involvement-arc" cx="360" cy="240" r="80" fill="none" stroke-width="5" opacity="0.8"/>
+                
+
+                <!-- Large involvement number -->
+                <text id="involvement-number" x="360" y="255" font-family="Bebas Neue" font-size="52" fill="#f5f0e8" text-anchor="middle">0</text>
+                
+                <!-- Label -->
+                <text x="360" y="268" font-family="Bebas Neue" font-size="9" fill="#f5f0e8" text-anchor="middle" letter-spacing="0.15em">INVOLVEMENT</text>
+            </g>
+            
+        </svg>
+    </section>
+
+        </div><!-- end #right-block -->
+        </div><!-- end #right-wrapper -->
+    </div><!-- end #main-layout -->
+
+    <script src="script.js"></script>
+</body>
+</html>
