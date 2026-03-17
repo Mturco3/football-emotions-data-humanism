@@ -5,17 +5,19 @@
 // === SECTION: DATA ===
 
 const matches = [
-  { id:0,  home:"Lecce",    away:"Inter",       date:"21/02/2026", goalsHome:0, goalsAway:2, fantacalcioHome:0, fantacalcioAway:1, involvement:6,  emotion:"Happy"      },
-  { id:1,  home:"Milan",    away:"Parma",       date:"22/02/2026", goalsHome:0, goalsAway:1, fantacalcioHome:1, fantacalcioAway:1, involvement:9,  emotion:"Happy"      },
-  { id:2,  home:"Inter",    away:"Bodo Glimt",  date:"24/02/2026", goalsHome:1, goalsAway:2, fantacalcioHome:0, fantacalcioAway:0, involvement:8,  emotion:"Sad"        },
-  { id:3,  home:"Juventus", away:"Galatasaray", date:"25/02/2026", goalsHome:3, goalsAway:2, fantacalcioHome:0, fantacalcioAway:0, involvement:10, emotion:"Happy"      },
-  { id:4,  home:"Inter",    away:"Genoa",       date:"28/02/2026", goalsHome:2, goalsAway:0, fantacalcioHome:1, fantacalcioAway:0, involvement:7,  emotion:"Happy"      },
-  { id:5,  home:"Roma",     away:"Juve",        date:"01/03/2026", goalsHome:3, goalsAway:3, fantacalcioHome:2, fantacalcioAway:4, involvement:10, emotion:"Entertained"},
-  { id:6,  home:"Sassuolo", away:"Atalanta",    date:"01/03/2026", goalsHome:2, goalsAway:1, fantacalcioHome:1, fantacalcioAway:0, involvement:7,  emotion:"Entertained"},
-  { id:7,  home:"Torino",   away:"Lazio",       date:"01/03/2026", goalsHome:2, goalsAway:1, fantacalcioHome:1, fantacalcioAway:1, involvement:6,  emotion:"Sad"        },
-  { id:8,  home:"Inter",    away:"Como",        date:"03/03/2026", goalsHome:0, goalsAway:0, fantacalcioHome:0, fantacalcioAway:0, involvement:3,  emotion:"Neutral"    },
-  { id:9,  home:"Juventus", away:"Pisa",        date:"07/03/2026", goalsHome:4, goalsAway:0, fantacalcioHome:4, fantacalcioAway:1, involvement:8,  emotion:"Entertained"},
-  { id:10, home:"Cagliari", away:"Como",        date:"07/03/2026", goalsHome:1, goalsAway:2, fantacalcioHome:1, fantacalcioAway:1, involvement:4,  emotion:"Sad"        }
+    { id:0,  home:"Lecce",     away:"Inter",       date:"21/02/2026", goalsHome:0, goalsAway:2, fantacalcioHome:0, fantacalcioAway:1, involvement:6,  emotion:"Happy"       },
+    { id:1,  home:"Milan",     away:"Parma",       date:"22/02/2026", goalsHome:0, goalsAway:1, fantacalcioHome:1, fantacalcioAway:1, involvement:9,  emotion:"Happy"       },
+    { id:2,  home:"Inter",     away:"Bodo Glimt",  date:"24/02/2026", goalsHome:1, goalsAway:2, fantacalcioHome:0, fantacalcioAway:0, involvement:8,  emotion:"Sad"         },
+    { id:3,  home:"Juventus",  away:"Galatasaray", date:"25/02/2026", goalsHome:3, goalsAway:2, fantacalcioHome:0, fantacalcioAway:0, involvement:10, emotion:"Happy"       },
+    { id:4,  home:"Inter",     away:"Genoa",       date:"28/02/2026", goalsHome:2, goalsAway:0, fantacalcioHome:1, fantacalcioAway:0, involvement:7,  emotion:"Happy"       },
+    { id:5,  home:"Roma",      away:"Juventus",    date:"01/03/2026", goalsHome:3, goalsAway:3, fantacalcioHome:2, fantacalcioAway:4, involvement:10, emotion:"Entertained" },
+    { id:6,  home:"Sassuolo",  away:"Atalanta",    date:"01/03/2026", goalsHome:2, goalsAway:1, fantacalcioHome:1, fantacalcioAway:0, involvement:7,  emotion:"Entertained" },
+    { id:7,  home:"Torino",    away:"Lazio",       date:"01/03/2026", goalsHome:2, goalsAway:1, fantacalcioHome:1, fantacalcioAway:1, involvement:6,  emotion:"Sad"         },
+    { id:8,  home:"Inter",     away:"Como",        date:"03/03/2026", goalsHome:0, goalsAway:0, fantacalcioHome:0, fantacalcioAway:0, involvement:3,  emotion:"Neutral"     },
+    { id:9,  home:"Napoli",    away:"Torino",      date:"06/03/2026", goalsHome:2, goalsAway:1, fantacalcioHome:3, fantacalcioAway:1, involvement:6,  emotion:"Neutral"     },
+    { id:10, home:"Fiorentina",away:"Parma",       date:"07/03/2026", goalsHome:0, goalsAway:0, fantacalcioHome:2, fantacalcioAway:0, involvement:2,  emotion:"Neutral"     },
+    { id:11, home:"Juventus",  away:"Pisa",        date:"07/03/2026", goalsHome:4, goalsAway:0, fantacalcioHome:4, fantacalcioAway:1, involvement:8,  emotion:"Entertained" },
+    { id:12, home:"Cagliari",  away:"Como",        date:"07/03/2026", goalsHome:1, goalsAway:2, fantacalcioHome:1, fantacalcioAway:1, involvement:4,  emotion:"Sad"         }
 ];
 
 const emotionColors = {
@@ -51,10 +53,24 @@ const badgeMap = {
 const badgeScale = {};
 
 let currentMatchId = null;
+let hasShownFileProtocolExportWarning = false;
 
 // Helper function to get match label (without date)
 function matchLabel(match) {
     return `${match.home} vs ${match.away}`;
+}
+
+function isFileProtocolContext() {
+    return window.location.protocol === 'file:';
+}
+
+function maybeWarnFileProtocolExportLimitations() {
+    if (!isFileProtocolContext() || hasShownFileProtocolExportWarning) {
+        return;
+    }
+
+    hasShownFileProtocolExportWarning = true;
+    alert('You are running the page with file://. Browser security blocks local badge images from being embedded into exported PNGs. Open the page from http://localhost to export badges correctly.');
 }
 
 // === SECTION: INITIALIZATION ===
@@ -64,6 +80,10 @@ document.addEventListener('DOMContentLoaded', () => {
     setupMatchSelector();
     displayAverageInvolvement();
     createScatterplot();
+    renderAggregatedAnalysis();
+    initializeTeamStatisticsSection();
+    initializeHeaderAndSectionBehavior();
+    initializeExportControls();
 });
 
 // === SECTION: SCATTERPLOT ===
@@ -201,25 +221,30 @@ function createScatterplot() {
 
     // Y axis title
     const yTitle = document.createElementNS(ns, 'text');
-    yTitle.setAttribute('x', 14);
+    yTitle.setAttribute('x', 26);
     yTitle.setAttribute('y', margin.top + h / 2);
     yTitle.setAttribute('text-anchor', 'middle');
     yTitle.setAttribute('font-family', 'Bebas Neue');
     yTitle.setAttribute('font-size', '12');
     yTitle.setAttribute('fill', 'rgba(245,240,232,0.6)');
     yTitle.setAttribute('letter-spacing', '0.1em');
-    yTitle.setAttribute('transform', `rotate(-90, 14, ${margin.top + h / 2})`);
+    yTitle.setAttribute('transform', `rotate(-90, 26, ${margin.top + h / 2})`);
     yTitle.textContent = 'ENGAGEMENT';
     yTitle.classList.add('scatter-label');
     yTitle.style.animationDelay = '0.85s';
     axesGroup.appendChild(yTitle);
 
     // --- Draw data points ---
+    const maxGoals = Math.max(...matches.map(m => m.goalsHome + m.goalsAway), 1);
+    const rMin = 7, rMax = 17;
+    const goalRadius = (goals) => rMin + (goals / maxGoals) * (rMax - rMin);
+
     matches.forEach((match, i) => {
         const cx = xScale(i);
         const cy = yScale(match.involvement);
         const color = emotionColors[match.emotion];
         const totalGoals = match.goalsHome + match.goalsAway;
+        const r = goalRadius(totalGoals);
         const delay = 1.2 + i * 0.12;
 
         // Wrapper group — handles click and holds circle + ball sprites
@@ -227,13 +252,18 @@ function createScatterplot() {
         g.classList.add('scatter-dot-group');
         g.dataset.matchId = match.id;
         g.style.cursor = 'pointer';
-        g.addEventListener('click', () => showMatch(match.id));
+        g.setAttribute('aria-label', `${match.home} vs ${match.away}, engagement ${match.involvement}, emotion ${match.emotion}`);
+        g.addEventListener('click', () => {
+            showMatch(match.id);
+            const select = document.getElementById('match-select');
+            if (select) select.value = String(match.id);
+        });
 
-        // Background circle
+        // Background circle — radius proportional to total goals
         const circle = document.createElementNS(ns, 'circle');
         circle.setAttribute('cx', cx);
         circle.setAttribute('cy', cy);
-        circle.setAttribute('r', '11');
+        circle.setAttribute('r', r);
         circle.setAttribute('fill', color);
         circle.setAttribute('opacity', '0.85');
         circle.setAttribute('stroke', '#f5f0e8');
@@ -248,10 +278,11 @@ function createScatterplot() {
         circle.appendChild(title);
         g.appendChild(circle);
 
-        // Mini ball sprites — one per goal, using the same football sprite as the pitch
+        // Mini ball sprites — scale offsets with bubble radius
+        const ballScale = r / 11;
         const ballPositions = getBallPositions(totalGoals);
         ballPositions.forEach(([dx, dy]) => {
-            const ball = createFootball(cx + dx, cy + dy, 2.2, color);
+            const ball = createFootball(cx + dx * ballScale, cy + dy * ballScale, 2.2 * ballScale, color);
             ball.setAttribute('pointer-events', 'none');
             ball.classList.add('scatter-dot-enter');
             ball.style.animationDelay = `${delay + 0.15}s`;
@@ -277,17 +308,27 @@ function getBallPositions(count) {
 }
 
 function updateScatterplotSelection(matchId) {
+    const groups = document.querySelectorAll('.scatter-dot-group');
+    groups.forEach(group => {
+        const isSelected = parseInt(group.dataset.matchId, 10) === matchId;
+        group.classList.toggle('is-selected', isSelected);
+    });
+
+    const maxGoals = Math.max(...matches.map(m => m.goalsHome + m.goalsAway), 1);
+    const rMin = 7, rMax = 17;
+    const goalRadius = (goals) => rMin + (goals / maxGoals) * (rMax - rMin);
+
     const dots = document.querySelectorAll('.scatter-dot');
     dots.forEach(dot => {
-        if (parseInt(dot.dataset.matchId) === matchId) {
-            dot.setAttribute('r', '13');
-            dot.setAttribute('stroke-width', '3');
-            dot.setAttribute('opacity', '1');
-        } else {
-            dot.setAttribute('r', '11');
-            dot.setAttribute('stroke-width', '1.5');
-            dot.setAttribute('opacity', '0.85');
-        }
+        const id = parseInt(dot.dataset.matchId, 10);
+        const isSelected = id === matchId;
+        const match = matches[id];
+        const r = match ? goalRadius(match.goalsHome + match.goalsAway) : 11;
+        dot.classList.toggle('is-selected', isSelected);
+        dot.setAttribute('r', r);
+        dot.setAttribute('stroke-width', isSelected ? '2.2' : '1.5');
+        dot.setAttribute('stroke', isSelected ? '#ba9850' : '#f5f0e8');
+        dot.setAttribute('opacity', isSelected ? '1' : '0.78');
     });
 }
 
@@ -325,6 +366,8 @@ function displayAverageInvolvement() {
         overlay.style.opacity = "1";
         console.log('Applied emotion:', mostFrequentEmotion, 'with fill:', emotionTints[mostFrequentEmotion]);
     }
+
+    applyDynamicBackgroundAccentFromEmotion(mostFrequentEmotion);
     
     // Display average in the center circle
     const numberElement = document.getElementById('involvement-number');
@@ -349,32 +392,45 @@ function displayAverageInvolvement() {
 // === SECTION: MATCH SELECTOR ===
 
 function populateMatchSelector() {
-    const datalist = document.getElementById('match-list');
+    const select = document.getElementById('match-select');
+    if (!select) {
+        return;
+    }
+
+    select.innerHTML = '';
+
+    const defaultOption = document.createElement('option');
+    defaultOption.value = '';
+    defaultOption.textContent = 'All matches (season average)';
+    select.appendChild(defaultOption);
+
     matches.forEach(match => {
         const option = document.createElement('option');
-        option.value = matchLabel(match);
-        option.dataset.matchId = match.id;
-        datalist.appendChild(option);
+        option.value = String(match.id);
+        option.textContent = matchLabel(match);
+        select.appendChild(option);
     });
 }
 
 function setupMatchSelector() {
-    const input = document.getElementById('match-input');
-    const clearBtn = document.getElementById('match-clear');
+    const select = document.getElementById('match-select');
+    if (!select) {
+        return;
+    }
 
-    input.addEventListener('change', (e) => {
+    select.addEventListener('change', (e) => {
         const selectedValue = e.target.value;
-        const match = matches.find(m => matchLabel(m) === selectedValue);
-        if (match) {
-            showMatch(match.id);
+        if (selectedValue === '') {
+            currentMatchId = null;
+            updateScatterplotSelection(-1);
+            displayAverageInvolvement();
+            return;
         }
-    });
 
-    clearBtn.addEventListener('click', () => {
-        input.value = '';
-        currentMatchId = null;
-        updateScatterplotSelection(-1);
-        displayAverageInvolvement();
+        const matchId = Number(selectedValue);
+        if (!Number.isNaN(matchId)) {
+            showMatch(matchId);
+        }
     });
 }
 
@@ -385,6 +441,8 @@ function showMatch(matchId) {
     const match = matches[matchId];
     const emotion = match.emotion;
     const emotionColor = emotionColors[emotion];
+
+    applyDynamicBackgroundAccentFromEmotion(emotion);
     
     // Update emotion overlay tint
     const overlay = document.getElementById('emotionOverlay');
@@ -402,6 +460,11 @@ function showMatch(matchId) {
     
     // Update team badges
     updateBadges(match.home, match.away, emotionColor);
+
+    const matchSelect = document.getElementById('match-select');
+    if (matchSelect) {
+        matchSelect.value = String(matchId);
+    }
     
     // Update scatterplot selection
     updateScatterplotSelection(matchId);
@@ -648,43 +711,6 @@ function generatePlayerPositionsAboveBadge(count, badgeCenterX) {
     return positions;
 }
 
-function generatePlayerPositions(count) {
-    const positions = [];
-    
-    // Top area of the field: y between 60 and 120
-    // Horizontal spacing across the width between x=80 and x=640
-    const xMin = 80;
-    const xMax = 640;
-    const yMin = 70;
-    const yMax = 110;
-    
-    if (count === 1) {
-        // Single player in the center top
-        positions.push({ x: 360, y: 90 });
-    } else if (count === 2) {
-        // Two players spread horizontally
-        positions.push({ x: 240, y: 85 });
-        positions.push({ x: 480, y: 85 });
-    } else if (count === 3) {
-        // Three players in a row
-        positions.push({ x: 200, y: 85 });
-        positions.push({ x: 360, y: 85 });
-        positions.push({ x: 520, y: 85 });
-    } else {
-        // Multiple players: distribute evenly across the top
-        const spacing = (xMax - xMin) / (count - 1);
-        
-        for (let i = 0; i < count; i++) {
-            const x = xMin + i * spacing;
-            // Alternate y position slightly to avoid overlap
-            const y = yMin + (i % 2) * (yMax - yMin);
-            positions.push({ x, y });
-        }
-    }
-    
-    return positions;
-}
-
 function createPlayerFigure(x, y, color) {
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.classList.add('player-figure');
@@ -777,6 +803,8 @@ function updateSingleBadge(badgeId, teamName, x, y) {
         image.setAttribute('width', imgSize);
         image.setAttribute('height', imgSize);
         image.setAttribute('href', `images/${badgeFile}`);
+        image.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', `images/${badgeFile}`);
+        image.setAttribute('crossorigin', 'anonymous');
         image.setAttribute('opacity', 0);
         image.setAttribute('filter', 'url(#badge-shadow)');
         image.setAttribute('preserveAspectRatio', 'xMidYMid meet');
@@ -810,60 +838,52 @@ function getTeamInitials(teamName) {
     return words.map(w => w[0]).join('').toUpperCase().substring(0, 3);
 }
 
-// === SECTION: TIMELINE ===
+function updateSelectedTeamBadge(teamName) {
+    const badgeImage = document.getElementById('team-selected-badge-image');
+    const badgeFallback = document.getElementById('team-selected-badge-fallback');
 
-function createTimeline() {
-    const dotsGroup = document.getElementById('timeline-dots');
-    const labelsContainer = document.getElementById('timeline-labels');
-    
-    const totalMatches = matches.length;
-    const spacing = 800 / (totalMatches - 1);
-    
-    matches.forEach((match, index) => {
-        const x = 50 + index * spacing;
-        const y = 40;
-        
-        // Calculate dot size based on involvement
-        const baseRadius = 9;
-        const maxAdditional = 14;
-        const radius = baseRadius + (match.involvement / 10) * maxAdditional;
-        
-        // Create dot
-        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        dot.setAttribute('cx', x);
-        dot.setAttribute('cy', y);
-        dot.setAttribute('r', radius);
-        dot.setAttribute('fill', emotionColors[match.emotion]);
-        dot.setAttribute('stroke', 'rgba(255,255,255,0.25)');
-        dot.setAttribute('stroke-width', 2);
-        dot.classList.add('timeline-dot');
-        dot.dataset.matchId = match.id;
-        
-        dot.addEventListener('click', () => {
-            showMatch(match.id);
-            // Update input field
-            document.getElementById('match-input').value = matchLabel(match);
-        });
-        
-        dotsGroup.appendChild(dot);
-        
-        // Create label
-        const label = document.createElement('div');
-        label.classList.add('timeline-label');
-        label.textContent = `${getShortName(match.home)} vs ${getShortName(match.away)}`;
-        labelsContainer.appendChild(label);
-    });
-}
+    if (!badgeImage || !badgeFallback) {
+        return;
+    }
 
-function updateTimelineSelection(matchId) {
-    const dots = document.querySelectorAll('.timeline-dot');
-    dots.forEach(dot => {
-        if (parseInt(dot.dataset.matchId) === matchId) {
-            dot.classList.add('selected');
-        } else {
-            dot.classList.remove('selected');
+    const normalizedTeamName = String(teamName || '').trim();
+
+    const fallbackLabel = normalizedTeamName ? getTeamInitials(normalizedTeamName) : 'TM';
+    badgeFallback.textContent = fallbackLabel;
+
+    const badgeFile = normalizedTeamName ? badgeMap[normalizedTeamName] : null;
+    if (!badgeFile) {
+        badgeImage.hidden = true;
+        badgeImage.removeAttribute('src');
+        badgeImage.removeAttribute('data-src');
+        badgeFallback.hidden = false;
+        return;
+    }
+
+    const imagePath = `images/${badgeFile}`;
+    badgeImage.hidden = true;
+    badgeFallback.hidden = false;
+
+    badgeImage.onload = () => {
+        if (badgeImage.getAttribute('data-src') !== imagePath) {
+            return;
         }
-    });
+
+        badgeImage.hidden = false;
+        badgeFallback.hidden = true;
+    };
+
+    badgeImage.onerror = () => {
+        if (badgeImage.getAttribute('data-src') !== imagePath) {
+            return;
+        }
+
+        badgeImage.hidden = true;
+        badgeFallback.hidden = false;
+    };
+
+    badgeImage.setAttribute('data-src', imagePath);
+    badgeImage.src = imagePath;
 }
 
 function getShortName(teamName) {
@@ -875,4 +895,2205 @@ function getShortName(teamName) {
         "Cagliari": "CAG", "Pisa": "PIS"
     };
     return abbreviations[teamName] || teamName.substring(0, 3).toUpperCase();
+}
+
+// === SECTION: PAGE STRUCTURE & ANALYSIS ===
+
+function initializeHeaderAndSectionBehavior() {
+    const headerLinks = Array.from(document.querySelectorAll('.header-link'));
+    const sections = Array.from(document.querySelectorAll('.page-section'));
+    const revealElements = Array.from(document.querySelectorAll('.scroll-reveal'));
+    const analysisSection = document.getElementById('data-analysis');
+    const teamSection = document.getElementById('team-statistics');
+
+    if (!headerLinks.length || !sections.length) {
+        return;
+    }
+
+    const setActiveLink = (sectionId) => {
+        headerLinks.forEach(link => {
+            const isActive = link.dataset.section === sectionId;
+            link.classList.toggle('active', isActive);
+        });
+    };
+
+    const updateHeaderState = () => {
+        document.body.classList.toggle('is-scrolled', window.scrollY > 24);
+    };
+
+    const getHeaderOffset = () => {
+        const header = document.getElementById('site-header');
+        return header ? header.getBoundingClientRect().height : 0;
+    };
+
+    let pendingNavSection = null;
+
+    const updateActiveSectionByScroll = () => {
+        const markerY = getHeaderOffset() + 18;
+        const activationBand = window.innerHeight * 0.24;
+        let activeSectionId = sections[0].id;
+
+        sections.forEach(section => {
+            const rect = section.getBoundingClientRect();
+            if (rect.top <= markerY + activationBand) {
+                activeSectionId = section.id;
+            }
+        });
+
+        if (pendingNavSection) {
+            if (activeSectionId === pendingNavSection) {
+                pendingNavSection = null;
+            } else {
+                setActiveLink(pendingNavSection);
+                return;
+            }
+        }
+
+        setActiveLink(activeSectionId);
+    };
+
+    let ticking = false;
+    const onScroll = () => {
+        if (ticking) {
+            return;
+        }
+
+        ticking = true;
+        requestAnimationFrame(() => {
+            updateHeaderState();
+            updateActiveSectionByScroll();
+            ticking = false;
+        });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', updateActiveSectionByScroll);
+    window.addEventListener('hashchange', updateActiveSectionByScroll);
+
+    updateHeaderState();
+    updateActiveSectionByScroll();
+
+    headerLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            const sectionId = link.dataset.section;
+            pendingNavSection = sectionId;
+            setActiveLink(sectionId);
+        });
+    });
+
+    const revealAll = () => {
+        revealElements.forEach(el => {
+            el.style.transitionDelay = '0ms';
+            el.classList.add('revealed');
+        });
+    };
+
+    const renderSectionCharts = () => {
+        renderAggregatedAnalysis();
+        const select = document.getElementById('team-select');
+        if (select && !select.disabled) {
+            const selectedTeam = select.value || select.options[0]?.value;
+            if (selectedTeam) {
+                updateTeamStatistics(selectedTeam);
+            }
+        }
+    };
+
+    if (typeof IntersectionObserver !== 'undefined') {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) {
+                    return;
+                }
+
+                entry.target.classList.add('revealed');
+                observer.unobserve(entry.target);
+            });
+        }, {
+            threshold: 0.2
+        });
+
+        revealElements.forEach((el, index) => {
+            el.style.transitionDelay = `${Math.min(index * 70, 220)}ms`;
+            revealObserver.observe(el);
+        });
+
+        const chartSectionObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) {
+                    return;
+                }
+
+                if (entry.target.id === 'data-analysis') {
+                    renderAggregatedAnalysis();
+                }
+
+                observer.unobserve(entry.target);
+            });
+        }, {
+            threshold: 0.05
+        });
+
+        if (analysisSection) {
+            chartSectionObserver.observe(analysisSection);
+        }
+    } else {
+        revealAll();
+        renderSectionCharts();
+    }
+}
+
+function renderAggregatedAnalysis() {
+    const totalMatchesElement = document.getElementById('metric-total-matches');
+    const averageEngagementElement = document.getElementById('metric-avg-engagement');
+    const totalGoalsElement = document.getElementById('metric-total-goals');
+    const topEmotionElement = document.getElementById('metric-top-emotion');
+
+    if (!totalMatchesElement || !averageEngagementElement || !totalGoalsElement || !topEmotionElement) {
+        return;
+    }
+
+    const totalMatches = matches.length;
+    const totalInvolvement = matches.reduce((sum, match) => sum + match.involvement, 0);
+    const averageEngagement = totalInvolvement / totalMatches;
+    const totalGoals = matches.reduce((sum, match) => sum + match.goalsHome + match.goalsAway, 0);
+    const totalFantasy = matches.reduce((sum, match) => sum + match.fantacalcioHome + match.fantacalcioAway, 0);
+    const avgFantasy = totalFantasy / totalMatches;
+
+    const emotionCounts = matches.reduce((counts, match) => {
+        counts[match.emotion] = (counts[match.emotion] || 0) + 1;
+        return counts;
+    }, {});
+
+    const topEmotion = Object.entries(emotionCounts)
+        .sort((a, b) => b[1] - a[1])[0] || ['-', 0];
+
+    totalMatchesElement.textContent = totalMatches;
+    averageEngagementElement.textContent = averageEngagement.toFixed(1);
+    totalGoalsElement.textContent = totalGoals;
+    const avgFantasyElement = document.getElementById('metric-avg-fantasy');
+    if (avgFantasyElement) {
+        avgFantasyElement.textContent = avgFantasy.toFixed(1);
+    }
+    const topEmotionLabel = topEmotion[0];
+    const topEmotionColor = emotionColors[topEmotionLabel] || '#ba9850';
+    topEmotionElement.innerHTML = `
+        <span class="metric-emotion-wrap" aria-label="Most frequent emotion ${topEmotionLabel}">
+            <span class="metric-emotion-chip" style="background-color: ${topEmotionColor};"></span>
+            <span>${topEmotionLabel}</span>
+        </span>
+    `;
+
+    renderEmotionBreakdown(emotionCounts, totalMatches);
+    renderMatchOutcomeChart();
+    renderEngagementVsGoalsScatter();
+    renderEngagementByEmotionChart();
+    renderEngagementByFantasyChart();
+    renderEngagementJourneyChart();
+}
+
+function renderEmotionBreakdown(emotionCounts, totalMatches) {
+    const svg = document.getElementById('emotion-breakdown-svg');
+    if (!svg) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    svg.innerHTML = '';
+
+    const width = 560, height = 280;
+    const margin = { top: 24, right: 90, bottom: 44, left: 100 };
+    const chartWidth = width - margin.left - margin.right;
+    const chartHeight = height - margin.top - margin.bottom;
+
+    const sorted = Object.entries(emotionCounts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([emotion, count]) => ({ emotion, count, pct: (count / totalMatches) * 100 }));
+
+    const maxPct = 100;
+    const bandH = chartHeight / sorted.length;
+    const barPad = 14;
+    const barH = Math.max(10, bandH - 2 * barPad);
+    const xScale = (pct) => margin.left + (pct / maxPct) * chartWidth;
+
+    // x axis
+    const xAxis = document.createElementNS(ns, 'line');
+    xAxis.setAttribute('x1', margin.left); xAxis.setAttribute('y1', margin.top + chartHeight);
+    xAxis.setAttribute('x2', margin.left + chartWidth); xAxis.setAttribute('y2', margin.top + chartHeight);
+    xAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)'); xAxis.setAttribute('stroke-width', '1.2');
+    addChartEnterClass(xAxis, 'chart-grid-enter', 0); svg.appendChild(xAxis);
+
+    // y axis
+    const yAxis = document.createElementNS(ns, 'line');
+    yAxis.setAttribute('x1', margin.left); yAxis.setAttribute('y1', margin.top);
+    yAxis.setAttribute('x2', margin.left); yAxis.setAttribute('y2', margin.top + chartHeight);
+    yAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)'); yAxis.setAttribute('stroke-width', '1.2');
+    addChartEnterClass(yAxis, 'chart-grid-enter', 20); svg.appendChild(yAxis);
+
+    // x grid lines at 25%, 50%, 75%, 100%
+    [25, 50, 75, 100].forEach((tick, ti) => {
+        const x = xScale(tick);
+        const grid = document.createElementNS(ns, 'line');
+        grid.setAttribute('x1', x); grid.setAttribute('y1', margin.top);
+        grid.setAttribute('x2', x); grid.setAttribute('y2', margin.top + chartHeight);
+        grid.setAttribute('stroke', 'rgba(245,240,232,0.1)'); grid.setAttribute('stroke-width', '1');
+        addChartEnterClass(grid, 'chart-grid-enter', 40 + ti * 18); svg.appendChild(grid);
+
+        const lbl = document.createElementNS(ns, 'text');
+        lbl.setAttribute('x', x); lbl.setAttribute('y', margin.top + chartHeight + 16);
+        lbl.setAttribute('text-anchor', 'middle'); lbl.setAttribute('font-family', 'DM Sans');
+        lbl.setAttribute('font-size', '10'); lbl.setAttribute('fill', 'rgba(245,240,232,0.72)');
+        lbl.textContent = `${tick}%`;
+        addChartEnterClass(lbl, 'chart-text-enter', 80 + ti * 24); svg.appendChild(lbl);
+    });
+
+    // bars
+    sorted.forEach((item, i) => {
+        const y = margin.top + i * bandH + barPad;
+        const barWidth = Math.max(2, (item.pct / maxPct) * chartWidth);
+
+        const bar = document.createElementNS(ns, 'rect');
+        bar.setAttribute('x', margin.left); bar.setAttribute('y', y);
+        bar.setAttribute('width', barWidth); bar.setAttribute('height', barH);
+        bar.setAttribute('rx', '3');
+        bar.setAttribute('fill', emotionColors[item.emotion] || '#ba9850');
+        bar.setAttribute('opacity', '0.82');
+        addChartEnterClass(bar, 'chart-bar-enter', 140 + i * 90); svg.appendChild(bar);
+
+        // emotion label on the left
+        const nameLabel = document.createElementNS(ns, 'text');
+        nameLabel.setAttribute('x', margin.left - 8); nameLabel.setAttribute('y', y + barH / 2 + 4);
+        nameLabel.setAttribute('text-anchor', 'end'); nameLabel.setAttribute('font-family', 'DM Sans');
+        nameLabel.setAttribute('font-size', '11'); nameLabel.setAttribute('fill', 'rgba(245,240,232,0.82)');
+        nameLabel.textContent = item.emotion;
+        addChartEnterClass(nameLabel, 'chart-text-enter', 160 + i * 80); svg.appendChild(nameLabel);
+
+        // count + % label at end of bar
+        const valLabel = document.createElementNS(ns, 'text');
+        valLabel.setAttribute('x', margin.left + barWidth + 6); valLabel.setAttribute('y', y + barH / 2 + 4);
+        valLabel.setAttribute('text-anchor', 'start'); valLabel.setAttribute('font-family', 'DM Sans');
+        valLabel.setAttribute('font-size', '10'); valLabel.setAttribute('fill', 'rgba(245,240,232,0.72)');
+        valLabel.textContent = `${item.count}  (${Math.round(item.pct)}%)`;
+        addChartEnterClass(valLabel, 'chart-text-enter', 200 + i * 80); svg.appendChild(valLabel);
+    });
+
+    // x title
+    const xTitleEl = document.createElementNS(ns, 'text');
+    xTitleEl.setAttribute('x', margin.left + chartWidth / 2); xTitleEl.setAttribute('y', height - 6);
+    xTitleEl.setAttribute('text-anchor', 'middle'); xTitleEl.setAttribute('font-family', 'Bebas Neue');
+    xTitleEl.setAttribute('font-size', '11'); xTitleEl.setAttribute('letter-spacing', '0.08em');
+    xTitleEl.setAttribute('fill', 'rgba(245,240,232,0.82)'); xTitleEl.textContent = 'SHARE OF MATCHES';
+    addChartEnterClass(xTitleEl, 'chart-text-enter', 280); svg.appendChild(xTitleEl);
+}
+
+function renderMatchOutcomeChart() {
+    const svg = document.getElementById('match-outcome-svg');
+    if (!svg) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    svg.innerHTML = '';
+
+    const width = 560, height = 280;
+    const margin = { top: 24, right: 26, bottom: 50, left: 50 };
+    const chartWidth = width - margin.left - margin.right;
+    const chartHeight = height - margin.top - margin.bottom;
+
+    const groups = { 'Home Win': [], 'Draw': [], 'Away Win': [] };
+    matches.forEach(m => {
+        if (m.goalsHome > m.goalsAway) groups['Home Win'].push(m);
+        else if (m.goalsHome === m.goalsAway) groups['Draw'].push(m);
+        else groups['Away Win'].push(m);
+    });
+
+    const data = ['Home Win', 'Draw', 'Away Win'].map(label => ({
+        label,
+        count: groups[label].length,
+        avg: groups[label].length
+            ? groups[label].reduce((s, m) => s + m.involvement, 0) / groups[label].length
+            : 0
+    }));
+
+    const yScale = (e) => margin.top + chartHeight - (e / 10) * chartHeight;
+    const bandWidth = chartWidth / data.length;
+    const barPad = 38;
+    const barW = Math.max(20, bandWidth - 2 * barPad);
+
+    // axes
+    const xAxis = document.createElementNS(ns, 'line');
+    xAxis.setAttribute('x1', margin.left); xAxis.setAttribute('y1', margin.top + chartHeight);
+    xAxis.setAttribute('x2', margin.left + chartWidth); xAxis.setAttribute('y2', margin.top + chartHeight);
+    xAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)'); xAxis.setAttribute('stroke-width', '1.2');
+    addChartEnterClass(xAxis, 'chart-grid-enter', 0); svg.appendChild(xAxis);
+
+    const yAxis = document.createElementNS(ns, 'line');
+    yAxis.setAttribute('x1', margin.left); yAxis.setAttribute('y1', margin.top);
+    yAxis.setAttribute('x2', margin.left); yAxis.setAttribute('y2', margin.top + chartHeight);
+    yAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)'); yAxis.setAttribute('stroke-width', '1.2');
+    addChartEnterClass(yAxis, 'chart-grid-enter', 20); svg.appendChild(yAxis);
+
+    // y grid + labels
+    [0, 2, 4, 6, 8, 10].forEach((tick, ti) => {
+        const y = yScale(tick);
+        const grid = document.createElementNS(ns, 'line');
+        grid.setAttribute('x1', margin.left); grid.setAttribute('y1', y);
+        grid.setAttribute('x2', margin.left + chartWidth); grid.setAttribute('y2', y);
+        grid.setAttribute('stroke', 'rgba(245,240,232,0.1)'); grid.setAttribute('stroke-width', '1');
+        addChartEnterClass(grid, 'chart-grid-enter', 40 + ti * 18); svg.appendChild(grid);
+
+        const lbl = document.createElementNS(ns, 'text');
+        lbl.setAttribute('x', margin.left - 8); lbl.setAttribute('y', y + 4);
+        lbl.setAttribute('text-anchor', 'end'); lbl.setAttribute('font-family', 'DM Sans');
+        lbl.setAttribute('font-size', '10'); lbl.setAttribute('fill', 'rgba(245,240,232,0.72)');
+        lbl.textContent = tick;
+        addChartEnterClass(lbl, 'chart-text-enter', 80 + ti * 22); svg.appendChild(lbl);
+    });
+
+    // bars + labels
+    data.forEach((item, i) => {
+        const cx = margin.left + i * bandWidth + bandWidth / 2;
+        const x = cx - barW / 2;
+        const y = yScale(item.avg);
+        const bH = margin.top + chartHeight - y;
+
+        const bar = document.createElementNS(ns, 'rect');
+        bar.setAttribute('x', x); bar.setAttribute('y', y);
+        bar.setAttribute('width', barW); bar.setAttribute('height', Math.max(1, bH));
+        bar.setAttribute('rx', '3');
+        bar.setAttribute('fill', 'rgba(186,152,80,0.18)');
+        bar.setAttribute('stroke', 'rgba(186,152,80,0.45)'); bar.setAttribute('stroke-width', '1');
+        addChartEnterClass(bar, 'chart-bar-enter', 130 + i * 90); svg.appendChild(bar);
+
+        // avg engagement value above bar
+        const valLabel = document.createElementNS(ns, 'text');
+        valLabel.setAttribute('x', cx); valLabel.setAttribute('y', y - 6);
+        valLabel.setAttribute('text-anchor', 'middle'); valLabel.setAttribute('font-family', 'DM Sans');
+        valLabel.setAttribute('font-size', '11'); valLabel.setAttribute('fill', 'rgba(186,152,80,0.9)');
+        valLabel.textContent = item.avg.toFixed(1);
+        addChartEnterClass(valLabel, 'chart-text-enter', 190 + i * 80); svg.appendChild(valLabel);
+
+        // match count label (n = X)
+        const countLabel = document.createElementNS(ns, 'text');
+        countLabel.setAttribute('x', cx); countLabel.setAttribute('y', y - 18);
+        countLabel.setAttribute('text-anchor', 'middle'); countLabel.setAttribute('font-family', 'DM Sans');
+        countLabel.setAttribute('font-size', '9'); countLabel.setAttribute('fill', 'rgba(245,240,232,0.5)');
+        countLabel.textContent = `n=${item.count}`;
+        addChartEnterClass(countLabel, 'chart-text-enter', 210 + i * 80); svg.appendChild(countLabel);
+
+        // x label (outcome name)
+        const xLabel = document.createElementNS(ns, 'text');
+        xLabel.setAttribute('x', cx); xLabel.setAttribute('y', margin.top + chartHeight + 18);
+        xLabel.setAttribute('text-anchor', 'middle'); xLabel.setAttribute('font-family', 'DM Sans');
+        xLabel.setAttribute('font-size', '10'); xLabel.setAttribute('fill', 'rgba(245,240,232,0.72)');
+        xLabel.textContent = item.label;
+        addChartEnterClass(xLabel, 'chart-text-enter', 230 + i * 70); svg.appendChild(xLabel);
+    });
+
+    // y title
+    const yTitleEl = document.createElementNS(ns, 'text');
+    yTitleEl.setAttribute('x', 13); yTitleEl.setAttribute('y', margin.top + chartHeight / 2);
+    yTitleEl.setAttribute('text-anchor', 'middle'); yTitleEl.setAttribute('font-family', 'Bebas Neue');
+    yTitleEl.setAttribute('font-size', '11'); yTitleEl.setAttribute('letter-spacing', '0.08em');
+    yTitleEl.setAttribute('fill', 'rgba(245,240,232,0.82)');
+    yTitleEl.setAttribute('transform', `rotate(-90, 13, ${margin.top + chartHeight / 2})`);
+    yTitleEl.textContent = 'AVG ENGAGEMENT';
+    addChartEnterClass(yTitleEl, 'chart-grid-enter', 240); svg.appendChild(yTitleEl);
+
+    // x title
+    const xTitleEl = document.createElementNS(ns, 'text');
+    xTitleEl.setAttribute('x', margin.left + chartWidth / 2); xTitleEl.setAttribute('y', height - 6);
+    xTitleEl.setAttribute('text-anchor', 'middle'); xTitleEl.setAttribute('font-family', 'Bebas Neue');
+    xTitleEl.setAttribute('font-size', '11'); xTitleEl.setAttribute('letter-spacing', '0.08em');
+    xTitleEl.setAttribute('fill', 'rgba(245,240,232,0.82)'); xTitleEl.textContent = 'MATCH OUTCOME';
+    addChartEnterClass(xTitleEl, 'chart-text-enter', 260); svg.appendChild(xTitleEl);
+}
+
+function parseMatchDate(dateString) {
+    const [day, month, year] = dateString.split('/').map(Number);
+    return new Date(year, month - 1, day);
+}
+
+function addChartEnterClass(element, className, delayMs = 0) {
+    if (!element) {
+        return;
+    }
+
+    element.classList.add(className);
+    element.style.setProperty('--chart-delay', `${Math.max(0, delayMs)}ms`);
+}
+
+function renderEngagementVsGoalsScatter() {
+    const svg = document.getElementById('analysis-scatter-svg');
+    if (!svg) {
+        return;
+    }
+
+    const ns = 'http://www.w3.org/2000/svg';
+    svg.innerHTML = '';
+
+    const width = 560;
+    const height = 280;
+    const margin = { top: 22, right: 26, bottom: 44, left: 50 };
+    const chartWidth = width - margin.left - margin.right;
+    const chartHeight = height - margin.top - margin.bottom;
+    const maxGoals = Math.max(...matches.map(match => match.goalsHome + match.goalsAway), 1);
+
+    const xPad = 24;
+    const xScale = (goals) => margin.left + xPad + (goals / maxGoals) * (chartWidth - 2 * xPad);
+    const yScale = (involvement) => margin.top + chartHeight - (involvement / 10) * chartHeight;
+
+    const xAxis = document.createElementNS(ns, 'line');
+    xAxis.setAttribute('x1', margin.left);
+    xAxis.setAttribute('y1', margin.top + chartHeight);
+    xAxis.setAttribute('x2', margin.left + chartWidth);
+    xAxis.setAttribute('y2', margin.top + chartHeight);
+    xAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)');
+    xAxis.setAttribute('stroke-width', '1.2');
+    addChartEnterClass(xAxis, 'chart-grid-enter', 0);
+    svg.appendChild(xAxis);
+
+    const yAxis = document.createElementNS(ns, 'line');
+    yAxis.setAttribute('x1', margin.left);
+    yAxis.setAttribute('y1', margin.top);
+    yAxis.setAttribute('x2', margin.left);
+    yAxis.setAttribute('y2', margin.top + chartHeight);
+    yAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)');
+    yAxis.setAttribute('stroke-width', '1.2');
+    addChartEnterClass(yAxis, 'chart-grid-enter', 40);
+    svg.appendChild(yAxis);
+
+    const yTicks = [0, 2, 4, 6, 8, 10];
+    yTicks.forEach(tick => {
+        const y = yScale(tick);
+
+        const grid = document.createElementNS(ns, 'line');
+        grid.setAttribute('x1', margin.left);
+        grid.setAttribute('y1', y);
+        grid.setAttribute('x2', margin.left + chartWidth);
+        grid.setAttribute('y2', y);
+        grid.setAttribute('stroke', 'rgba(245,240,232,0.1)');
+        grid.setAttribute('stroke-width', '1');
+        addChartEnterClass(grid, 'chart-grid-enter', 70 + tick * 20);
+        svg.appendChild(grid);
+
+        const label = document.createElementNS(ns, 'text');
+        label.setAttribute('x', margin.left - 8);
+        label.setAttribute('y', y + 4);
+        label.setAttribute('text-anchor', 'end');
+        label.setAttribute('font-family', 'DM Sans');
+        label.setAttribute('font-size', '10');
+        label.setAttribute('fill', 'rgba(245,240,232,0.72)');
+        label.textContent = tick;
+        addChartEnterClass(label, 'chart-text-enter', 120 + tick * 28);
+        svg.appendChild(label);
+    });
+
+    for (let goals = 0; goals <= maxGoals; goals++) {
+        const x = xScale(goals);
+
+        const tick = document.createElementNS(ns, 'line');
+        tick.setAttribute('x1', x);
+        tick.setAttribute('y1', margin.top + chartHeight);
+        tick.setAttribute('x2', x);
+        tick.setAttribute('y2', margin.top + chartHeight + 5);
+        tick.setAttribute('stroke', 'rgba(245,240,232,0.45)');
+        tick.setAttribute('stroke-width', '1');
+        addChartEnterClass(tick, 'chart-grid-enter', 120 + goals * 24);
+        svg.appendChild(tick);
+
+        const label = document.createElementNS(ns, 'text');
+        label.setAttribute('x', x);
+        label.setAttribute('y', margin.top + chartHeight + 18);
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('font-family', 'DM Sans');
+        label.setAttribute('font-size', '10');
+        label.setAttribute('fill', 'rgba(245,240,232,0.72)');
+        label.textContent = goals;
+        addChartEnterClass(label, 'chart-text-enter', 170 + goals * 24);
+        svg.appendChild(label);
+    }
+
+    const xTitle = document.createElementNS(ns, 'text');
+    xTitle.setAttribute('x', margin.left + chartWidth / 2);
+    xTitle.setAttribute('y', height - 8);
+    xTitle.setAttribute('text-anchor', 'middle');
+    xTitle.setAttribute('font-family', 'Bebas Neue');
+    xTitle.setAttribute('font-size', '11');
+    xTitle.setAttribute('letter-spacing', '0.08em');
+    xTitle.setAttribute('fill', 'rgba(245,240,232,0.82)');
+    xTitle.textContent = 'TOTAL GOALS SCORED';
+    addChartEnterClass(xTitle, 'chart-text-enter', 210);
+    svg.appendChild(xTitle);
+
+    const yTitle = document.createElementNS(ns, 'text');
+    yTitle.setAttribute('x', 13);
+    yTitle.setAttribute('y', margin.top + chartHeight / 2);
+    yTitle.setAttribute('text-anchor', 'middle');
+    yTitle.setAttribute('font-family', 'Bebas Neue');
+    yTitle.setAttribute('font-size', '11');
+    yTitle.setAttribute('letter-spacing', '0.08em');
+    yTitle.setAttribute('fill', 'rgba(245,240,232,0.82)');
+    yTitle.setAttribute('transform', `rotate(-90, 13, ${margin.top + chartHeight / 2})`);
+    yTitle.textContent = 'ENGAGEMENT';
+    addChartEnterClass(yTitle, 'chart-grid-enter', 230);
+    svg.appendChild(yTitle);
+
+    const collisionCounter = {};
+    matches.forEach((match, index) => {
+        const goals = match.goalsHome + match.goalsAway;
+        const counter = collisionCounter[goals] || 0;
+        collisionCounter[goals] = counter + 1;
+
+        const jitter = ((counter % 5) - 2) * 2.4;
+        const cx = xScale(goals) + jitter;
+        const cy = yScale(match.involvement);
+
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('cx', cx);
+        dot.setAttribute('cy', cy);
+        dot.setAttribute('r', '5.5');
+        dot.setAttribute('fill', emotionColors[match.emotion] || '#f0c040');
+        dot.setAttribute('stroke', '#f5f0e8');
+        dot.setAttribute('stroke-width', '1.4');
+        dot.classList.add('analysis-chart-dot');
+        addChartEnterClass(dot, 'chart-dot-enter', 260 + index * 55);
+
+        const title = document.createElementNS(ns, 'title');
+        title.textContent = `${match.home} vs ${match.away}\nGoals: ${goals}\nEngagement: ${match.involvement}`;
+        dot.appendChild(title);
+
+        svg.appendChild(dot);
+    });
+}
+
+function renderEngagementByEmotionChart() {
+    const svg = document.getElementById('engagement-by-emotion-svg');
+    if (!svg) {
+        return;
+    }
+
+    const ns = 'http://www.w3.org/2000/svg';
+    svg.innerHTML = '';
+
+    const width = 560;
+    const height = 280;
+    const margin = { top: 20, right: 18, bottom: 50, left: 44 };
+    const chartWidth = width - margin.left - margin.right;
+    const chartHeight = height - margin.top - margin.bottom;
+    const emotionOrder = ['Happy', 'Sad', 'Entertained', 'Neutral'];
+    const emotionStats = emotionOrder.map(emotion => {
+        const filtered = matches.filter(match => match.emotion === emotion);
+        const avg = filtered.length
+            ? filtered.reduce((sum, match) => sum + match.involvement, 0) / filtered.length
+            : 0;
+        return { emotion, average: avg };
+    });
+
+    const maxEngagement = 10;
+    const bandWidth = chartWidth / emotionStats.length;
+    const barPadding = 30;
+    const actualBarWidth = Math.max(10, bandWidth - 2 * barPadding);
+
+    const yScale = (value) => margin.top + chartHeight - (value / maxEngagement) * chartHeight;
+
+    const yAxis = document.createElementNS(ns, 'line');
+    yAxis.setAttribute('x1', margin.left);
+    yAxis.setAttribute('y1', margin.top);
+    yAxis.setAttribute('x2', margin.left);
+    yAxis.setAttribute('y2', margin.top + chartHeight);
+    yAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)');
+    yAxis.setAttribute('stroke-width', '1.2');
+    addChartEnterClass(yAxis, 'chart-grid-enter', 0);
+    svg.appendChild(yAxis);
+
+    const xAxis = document.createElementNS(ns, 'line');
+    xAxis.setAttribute('x1', margin.left);
+    xAxis.setAttribute('y1', margin.top + chartHeight);
+    xAxis.setAttribute('x2', margin.left + chartWidth);
+    xAxis.setAttribute('y2', margin.top + chartHeight);
+    xAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)');
+    xAxis.setAttribute('stroke-width', '1.2');
+    addChartEnterClass(xAxis, 'chart-grid-enter', 40);
+    svg.appendChild(xAxis);
+
+    for (let tick = 0; tick <= maxEngagement; tick += 2) {
+        const y = yScale(tick);
+
+        const grid = document.createElementNS(ns, 'line');
+        grid.setAttribute('x1', margin.left);
+        grid.setAttribute('y1', y);
+        grid.setAttribute('x2', margin.left + chartWidth);
+        grid.setAttribute('y2', y);
+        grid.setAttribute('stroke', 'rgba(245,240,232,0.1)');
+        grid.setAttribute('stroke-width', '1');
+        addChartEnterClass(grid, 'chart-grid-enter', 70 + tick * 22);
+        svg.appendChild(grid);
+
+        const label = document.createElementNS(ns, 'text');
+        label.setAttribute('x', margin.left - 8);
+        label.setAttribute('y', y + 4);
+        label.setAttribute('text-anchor', 'end');
+        label.setAttribute('font-family', 'DM Sans');
+        label.setAttribute('font-size', '10');
+        label.setAttribute('fill', 'rgba(245,240,232,0.72)');
+        label.textContent = tick;
+        addChartEnterClass(label, 'chart-text-enter', 110 + tick * 26);
+        svg.appendChild(label);
+    }
+
+    emotionStats.forEach((item, index) => {
+        const x = margin.left + index * bandWidth + barPadding;
+        const y = yScale(item.average);
+        const heightValue = margin.top + chartHeight - y;
+
+        const bar = document.createElementNS(ns, 'rect');
+        bar.setAttribute('x', x);
+        bar.setAttribute('y', y);
+        bar.setAttribute('width', actualBarWidth);
+        bar.setAttribute('height', Math.max(1, heightValue));
+        bar.setAttribute('rx', '3');
+        bar.setAttribute('fill', 'rgba(186,152,80,0.18)');
+        bar.setAttribute('stroke', 'rgba(186,152,80,0.45)');
+        bar.setAttribute('stroke-width', '1');
+        addChartEnterClass(bar, 'chart-bar-enter', 170 + index * 85);
+
+        const title = document.createElementNS(ns, 'title');
+        title.textContent = `${item.emotion}\nAverage engagement: ${item.average.toFixed(1)}`;
+        bar.appendChild(title);
+
+        svg.appendChild(bar);
+
+        const valLabel = document.createElementNS(ns, 'text');
+        valLabel.setAttribute('x', x + actualBarWidth / 2);
+        valLabel.setAttribute('y', y - 5);
+        valLabel.setAttribute('text-anchor', 'middle');
+        valLabel.setAttribute('font-family', 'DM Sans');
+        valLabel.setAttribute('font-size', '10');
+        valLabel.setAttribute('fill', 'rgba(186,152,80,0.9)');
+        valLabel.textContent = item.average.toFixed(1);
+        addChartEnterClass(valLabel, 'chart-text-enter', 200 + index * 85);
+        svg.appendChild(valLabel);
+
+        const xLabel = document.createElementNS(ns, 'text');
+        xLabel.setAttribute('x', x + actualBarWidth / 2);
+        xLabel.setAttribute('y', margin.top + chartHeight + 18);
+        xLabel.setAttribute('text-anchor', 'middle');
+        xLabel.setAttribute('font-family', 'DM Sans');
+        xLabel.setAttribute('font-size', '10');
+        xLabel.setAttribute('fill', 'rgba(245,240,232,0.72)');
+        xLabel.textContent = item.emotion;
+        addChartEnterClass(xLabel, 'chart-text-enter', 220 + index * 80);
+        svg.appendChild(xLabel);
+    });
+
+    const xTitle = document.createElementNS(ns, 'text');
+    xTitle.setAttribute('x', margin.left + chartWidth / 2);
+    xTitle.setAttribute('y', height - 8);
+    xTitle.setAttribute('text-anchor', 'middle');
+    xTitle.setAttribute('font-family', 'Bebas Neue');
+    xTitle.setAttribute('font-size', '11');
+    xTitle.setAttribute('letter-spacing', '0.08em');
+    xTitle.setAttribute('fill', 'rgba(245,240,232,0.82)');
+    xTitle.textContent = 'EMOTIONAL STATE';
+    addChartEnterClass(xTitle, 'chart-text-enter', 260);
+    svg.appendChild(xTitle);
+
+    const yTitle = document.createElementNS(ns, 'text');
+    yTitle.setAttribute('x', 13);
+    yTitle.setAttribute('y', margin.top + chartHeight / 2);
+    yTitle.setAttribute('text-anchor', 'middle');
+    yTitle.setAttribute('font-family', 'Bebas Neue');
+    yTitle.setAttribute('font-size', '11');
+    yTitle.setAttribute('letter-spacing', '0.08em');
+    yTitle.setAttribute('fill', 'rgba(245,240,232,0.82)');
+    yTitle.setAttribute('transform', `rotate(-90, 13, ${margin.top + chartHeight / 2})`);
+    yTitle.textContent = 'AVG ENGAGEMENT';
+    addChartEnterClass(yTitle, 'chart-grid-enter', 280);
+    svg.appendChild(yTitle);
+}
+
+function renderEngagementByFantasyChart() {
+    const svg = document.getElementById('engagement-by-fantasy-svg');
+    if (!svg) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    svg.innerHTML = '';
+
+    const width = 560, height = 280;
+    const margin = { top: 30, right: 26, bottom: 44, left: 50 };
+    const chartWidth = width - margin.left - margin.right;
+    const chartHeight = height - margin.top - margin.bottom;
+    const maxFantasy = Math.max(...matches.map(m => m.fantacalcioHome + m.fantacalcioAway), 1);
+
+    const xPad = 24;
+    const xScale = (f) => margin.left + xPad + (f / maxFantasy) * (chartWidth - 2 * xPad);
+    const yScale = (e) => margin.top + chartHeight - (e / 10) * chartHeight;
+
+    const yAxis = document.createElementNS(ns, 'line');
+    yAxis.setAttribute('x1', margin.left); yAxis.setAttribute('y1', margin.top);
+    yAxis.setAttribute('x2', margin.left); yAxis.setAttribute('y2', margin.top + chartHeight);
+    yAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)'); yAxis.setAttribute('stroke-width', '1.2');
+    addChartEnterClass(yAxis, 'chart-grid-enter', 0); svg.appendChild(yAxis);
+
+    const xAxis = document.createElementNS(ns, 'line');
+    xAxis.setAttribute('x1', margin.left); xAxis.setAttribute('y1', margin.top + chartHeight);
+    xAxis.setAttribute('x2', margin.left + chartWidth); xAxis.setAttribute('y2', margin.top + chartHeight);
+    xAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)'); xAxis.setAttribute('stroke-width', '1.2');
+    addChartEnterClass(xAxis, 'chart-grid-enter', 40); svg.appendChild(xAxis);
+
+    const yTitleEl = document.createElementNS(ns, 'text');
+    yTitleEl.setAttribute('x', 13);
+    yTitleEl.setAttribute('y', margin.top + chartHeight / 2);
+    yTitleEl.setAttribute('text-anchor', 'middle');
+    yTitleEl.setAttribute('font-family', 'Bebas Neue');
+    yTitleEl.setAttribute('font-size', '11');
+    yTitleEl.setAttribute('letter-spacing', '0.08em');
+    yTitleEl.setAttribute('fill', 'rgba(245,240,232,0.82)');
+    yTitleEl.setAttribute('transform', `rotate(-90, 13, ${margin.top + chartHeight / 2})`);
+    yTitleEl.textContent = 'ENGAGEMENT';
+    addChartEnterClass(yTitleEl, 'chart-grid-enter', 80); svg.appendChild(yTitleEl);
+
+    [0, 2, 4, 6, 8, 10].forEach((tick, ti) => {
+        const y = yScale(tick);
+        const grid = document.createElementNS(ns, 'line');
+        grid.setAttribute('x1', margin.left); grid.setAttribute('y1', y);
+        grid.setAttribute('x2', margin.left + chartWidth); grid.setAttribute('y2', y);
+        grid.setAttribute('stroke', 'rgba(245,240,232,0.12)'); grid.setAttribute('stroke-width', '1');
+        addChartEnterClass(grid, 'chart-grid-enter', 70 + ti * 20); svg.appendChild(grid);
+
+        const lbl = document.createElementNS(ns, 'text');
+        lbl.setAttribute('x', margin.left - 10); lbl.setAttribute('y', y + 4);
+        lbl.setAttribute('text-anchor', 'end'); lbl.setAttribute('font-family', 'DM Sans');
+        lbl.setAttribute('font-size', '10'); lbl.setAttribute('fill', 'rgba(245,240,232,0.72)');
+        lbl.textContent = tick; addChartEnterClass(lbl, 'chart-text-enter', 120 + ti * 28); svg.appendChild(lbl);
+    });
+
+    for (let f = 0; f <= maxFantasy; f++) {
+        const x = xScale(f);
+        const tick = document.createElementNS(ns, 'line');
+        tick.setAttribute('x1', x); tick.setAttribute('y1', margin.top + chartHeight);
+        tick.setAttribute('x2', x); tick.setAttribute('y2', margin.top + chartHeight + 5);
+        tick.setAttribute('stroke', 'rgba(245,240,232,0.45)'); tick.setAttribute('stroke-width', '1');
+        addChartEnterClass(tick, 'chart-grid-enter', 130 + f * 20); svg.appendChild(tick);
+
+        const lbl = document.createElementNS(ns, 'text');
+        lbl.setAttribute('x', x); lbl.setAttribute('y', margin.top + chartHeight + 18);
+        lbl.setAttribute('text-anchor', 'middle'); lbl.setAttribute('font-family', 'DM Sans');
+        lbl.setAttribute('font-size', '10'); lbl.setAttribute('fill', 'rgba(245,240,232,0.72)');
+        lbl.textContent = f; addChartEnterClass(lbl, 'chart-text-enter', 160 + f * 24); svg.appendChild(lbl);
+    }
+
+    const xTitleEl = document.createElementNS(ns, 'text');
+    xTitleEl.setAttribute('x', margin.left + chartWidth / 2); xTitleEl.setAttribute('y', height - 6);
+    xTitleEl.setAttribute('text-anchor', 'middle'); xTitleEl.setAttribute('font-family', 'Bebas Neue');
+    xTitleEl.setAttribute('font-size', '11'); xTitleEl.setAttribute('letter-spacing', '0.08em');
+    xTitleEl.setAttribute('fill', 'rgba(245,240,232,0.82)'); xTitleEl.textContent = 'FANTASY PLAYERS IN MATCH';
+    addChartEnterClass(xTitleEl, 'chart-text-enter', 200); svg.appendChild(xTitleEl);
+
+    const collisionMap = {};
+    matches.forEach((match, index) => {
+        const f = match.fantacalcioHome + match.fantacalcioAway;
+        const key = `${f}-${match.involvement}`;
+        const count = collisionMap[key] || 0;
+        collisionMap[key] = count + 1;
+        const jitter = ((count % 5) - 2) * 2.8;
+        const cx = xScale(f) + jitter;
+        const cy = yScale(match.involvement);
+
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('cx', cx); dot.setAttribute('cy', cy);
+        dot.setAttribute('r', '5.5');
+        dot.setAttribute('fill', emotionColors[match.emotion] || '#f0c040');
+        dot.setAttribute('stroke', '#f5f0e8'); dot.setAttribute('stroke-width', '1.4');
+        dot.classList.add('analysis-chart-dot');
+        addChartEnterClass(dot, 'chart-dot-enter', 240 + index * 55);
+
+        const title = document.createElementNS(ns, 'title');
+        title.textContent = `${match.home} vs ${match.away}\nFantasy players: ${f}\nEngagement: ${match.involvement}`;
+        dot.appendChild(title);
+        svg.appendChild(dot);
+    });
+}
+
+function renderEngagementJourneyChart() {
+    const svg = document.getElementById('engagement-journey-svg');
+    if (!svg) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    svg.innerHTML = '';
+
+    const width = 560, height = 280;
+    const margin = { top: 30, right: 26, bottom: 50, left: 50 };
+    const chartWidth = width - margin.left - margin.right;
+    const chartHeight = height - margin.top - margin.bottom;
+
+    const sorted = [...matches].sort((a, b) => parseMatchDate(a.date) - parseMatchDate(b.date));
+    const n = sorted.length;
+    const xScale = (i) => margin.left + (n <= 1 ? chartWidth / 2 : (i / (n - 1)) * chartWidth);
+    const yScale = (e) => margin.top + chartHeight - (e / 10) * chartHeight;
+
+    // axes
+    const yAxis = document.createElementNS(ns, 'line');
+    yAxis.setAttribute('x1', margin.left); yAxis.setAttribute('y1', margin.top);
+    yAxis.setAttribute('x2', margin.left); yAxis.setAttribute('y2', margin.top + chartHeight);
+    yAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)'); yAxis.setAttribute('stroke-width', '1.2');
+    addChartEnterClass(yAxis, 'chart-grid-enter', 0); svg.appendChild(yAxis);
+
+    const xAxis = document.createElementNS(ns, 'line');
+    xAxis.setAttribute('x1', margin.left); xAxis.setAttribute('y1', margin.top + chartHeight);
+    xAxis.setAttribute('x2', margin.left + chartWidth); xAxis.setAttribute('y2', margin.top + chartHeight);
+    xAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)'); xAxis.setAttribute('stroke-width', '1.2');
+    addChartEnterClass(xAxis, 'chart-grid-enter', 40); svg.appendChild(xAxis);
+
+    // y grid & labels
+    [0, 2, 4, 6, 8, 10].forEach((tick, ti) => {
+        const y = yScale(tick);
+        const grid = document.createElementNS(ns, 'line');
+        grid.setAttribute('x1', margin.left); grid.setAttribute('y1', y);
+        grid.setAttribute('x2', margin.left + chartWidth); grid.setAttribute('y2', y);
+        grid.setAttribute('stroke', 'rgba(245,240,232,0.1)'); grid.setAttribute('stroke-width', '1');
+        addChartEnterClass(grid, 'chart-grid-enter', 60 + ti * 18); svg.appendChild(grid);
+        const lbl = document.createElementNS(ns, 'text');
+        lbl.setAttribute('x', margin.left - 8); lbl.setAttribute('y', y + 4);
+        lbl.setAttribute('text-anchor', 'end'); lbl.setAttribute('font-family', 'DM Sans');
+        lbl.setAttribute('font-size', '10'); lbl.setAttribute('fill', 'rgba(245,240,232,0.72)');
+        lbl.textContent = tick;
+        addChartEnterClass(lbl, 'chart-text-enter', 100 + ti * 22); svg.appendChild(lbl);
+    });
+
+    // area fill under the line
+    const areaPoints = [
+        `${xScale(0)},${margin.top + chartHeight}`,
+        ...sorted.map((m, i) => `${xScale(i)},${yScale(m.involvement)}`),
+        `${xScale(n - 1)},${margin.top + chartHeight}`
+    ];
+    const area = document.createElementNS(ns, 'polygon');
+    area.setAttribute('points', areaPoints.join(' '));
+    area.setAttribute('fill', 'rgba(186,152,80,0.10)');
+    addChartEnterClass(area, 'chart-bar-enter', 80); svg.appendChild(area);
+
+    // connecting line
+    const linePoints = sorted.map((m, i) => `${xScale(i)},${yScale(m.involvement)}`);
+    const line = document.createElementNS(ns, 'polyline');
+    line.setAttribute('points', linePoints.join(' '));
+    line.setAttribute('fill', 'none');
+    line.setAttribute('stroke', '#ba9850');
+    line.setAttribute('stroke-width', '2');
+    line.setAttribute('stroke-linejoin', 'round');
+    line.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(line);
+    addChartEnterClass(line, 'chart-line-enter', 60);
+
+    // dots colored by emotion + x-axis date labels
+    sorted.forEach((match, i) => {
+        const cx = xScale(i);
+        const cy = yScale(match.involvement);
+
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); dot.setAttribute('r', '5');
+        dot.setAttribute('fill', emotionColors[match.emotion] || '#ba9850');
+        dot.setAttribute('stroke', '#eef2eb'); dot.setAttribute('stroke-width', '1.5');
+        dot.classList.add('analysis-chart-dot');
+        addChartEnterClass(dot, 'chart-dot-enter', 160 + i * 50);
+        const title = document.createElementNS(ns, 'title');
+        title.textContent = `${match.home} vs ${match.away}\n${match.date}\nEngagement: ${match.involvement}\nEmotion: ${match.emotion}`;
+        dot.appendChild(title); svg.appendChild(dot);
+
+        // date label on x-axis (dd/mm)
+        const parts = match.date.split('/');
+        const dateLbl = document.createElementNS(ns, 'text');
+        dateLbl.setAttribute('x', cx); dateLbl.setAttribute('y', margin.top + chartHeight + 14);
+        dateLbl.setAttribute('text-anchor', 'middle'); dateLbl.setAttribute('font-family', 'DM Sans');
+        dateLbl.setAttribute('font-size', '8'); dateLbl.setAttribute('fill', 'rgba(245,240,232,0.55)');
+        dateLbl.textContent = `${parts[0]}/${parts[1]}`;
+        addChartEnterClass(dateLbl, 'chart-text-enter', 200 + i * 40); svg.appendChild(dateLbl);
+    });
+
+    // y title
+    const yTitleEl = document.createElementNS(ns, 'text');
+    yTitleEl.setAttribute('x', 13);
+    yTitleEl.setAttribute('y', margin.top + chartHeight / 2);
+    yTitleEl.setAttribute('text-anchor', 'middle');
+    yTitleEl.setAttribute('font-family', 'Bebas Neue');
+    yTitleEl.setAttribute('font-size', '11');
+    yTitleEl.setAttribute('letter-spacing', '0.08em');
+    yTitleEl.setAttribute('fill', 'rgba(245,240,232,0.82)');
+    yTitleEl.setAttribute('transform', `rotate(-90, 13, ${margin.top + chartHeight / 2})`);
+    yTitleEl.textContent = 'ENGAGEMENT';
+    svg.appendChild(yTitleEl);
+
+    // x title
+    const xTitleEl = document.createElementNS(ns, 'text');
+    xTitleEl.setAttribute('x', margin.left + chartWidth / 2);
+    xTitleEl.setAttribute('y', height - 6);
+    xTitleEl.setAttribute('text-anchor', 'middle');
+    xTitleEl.setAttribute('font-family', 'Bebas Neue');
+    xTitleEl.setAttribute('font-size', '11');
+    xTitleEl.setAttribute('letter-spacing', '0.08em');
+    xTitleEl.setAttribute('fill', 'rgba(245,240,232,0.82)');
+    xTitleEl.textContent = 'MATCH DATE';
+    svg.appendChild(xTitleEl);
+}
+
+function initializeTeamStatisticsSection() {
+    const select = document.getElementById('team-select');
+    if (!select) {
+        return;
+    }
+
+    const teams = collectTeams();
+    select.innerHTML = '';
+
+    if (!teams.length) {
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = 'No teams with at least 2 matches';
+        select.appendChild(option);
+        select.disabled = true;
+        updateSelectedTeamBadge('');
+        return;
+    }
+
+    select.disabled = false;
+
+    teams.forEach(team => {
+        const option = document.createElement('option');
+        option.value = team;
+        option.textContent = team;
+        select.appendChild(option);
+    });
+
+    select.addEventListener('change', () => {
+        updateTeamStatistics(select.value);
+    });
+
+    if (teams.length > 0) {
+        select.value = teams[0];
+        updateTeamStatistics(teams[0]);
+    }
+}
+
+function collectTeams() {
+    const teamCounts = {};
+    matches.forEach(match => {
+        teamCounts[match.home] = (teamCounts[match.home] || 0) + 1;
+        teamCounts[match.away] = (teamCounts[match.away] || 0) + 1;
+    });
+
+    return Object.entries(teamCounts)
+        .filter(([, count]) => count >= 2)
+        .map(([team]) => team)
+        .sort((left, right) => left.localeCompare(right));
+}
+
+function updateTeamStatistics(teamName) {
+    const teamMatches = matches.filter(match => match.home === teamName || match.away === teamName);
+    updateSelectedTeamBadge(teamName);
+
+    const countElement = document.getElementById('team-matches-count');
+    const avgElement = document.getElementById('team-avg-engagement');
+    const goalsElement = document.getElementById('team-goals-for-against');
+    const recordElement = document.getElementById('team-record');
+
+    if (!countElement || !avgElement || !goalsElement || !recordElement) {
+        return;
+    }
+
+    const totalMatches = teamMatches.length;
+    const totalEngagement = teamMatches.reduce((sum, match) => sum + match.involvement, 0);
+    const averageEngagement = totalMatches > 0 ? totalEngagement / totalMatches : 0;
+
+    const aggregate = teamMatches.reduce((summary, match) => {
+        const perspective = getTeamPerspective(match, teamName);
+        summary.goalsFor += perspective.goalsFor;
+        summary.goalsAgainst += perspective.goalsAgainst;
+        if (perspective.result === 'W') summary.wins += 1;
+        if (perspective.result === 'D') summary.draws += 1;
+        if (perspective.result === 'L') summary.losses += 1;
+        return summary;
+    }, { goalsFor: 0, goalsAgainst: 0, wins: 0, draws: 0, losses: 0 });
+
+    countElement.textContent = totalMatches;
+    avgElement.textContent = averageEngagement.toFixed(1);
+    goalsElement.textContent = `${aggregate.goalsFor} / ${aggregate.goalsAgainst}`;
+    recordElement.textContent = `${aggregate.wins}-${aggregate.draws}-${aggregate.losses}`;
+
+    renderTeamEngagementChart(teamMatches, teamName);
+    renderTeamEmotionChart(teamMatches);
+}
+
+function getTeamPerspective(match, teamName) {
+    const isHome = match.home === teamName;
+    const goalsFor = isHome ? match.goalsHome : match.goalsAway;
+    const goalsAgainst = isHome ? match.goalsAway : match.goalsHome;
+    const result = goalsFor > goalsAgainst ? 'W' : goalsFor < goalsAgainst ? 'L' : 'D';
+
+    return { goalsFor, goalsAgainst, result };
+}
+
+function renderTeamEngagementChart(teamMatches, teamName) {
+    const svg = document.getElementById('team-engagement-svg');
+    if (!svg) {
+        return;
+    }
+
+    const ns = 'http://www.w3.org/2000/svg';
+    svg.innerHTML = '';
+
+    const width = 560;
+    const height = 280;
+    const margin = { top: 22, right: 20, bottom: 52, left: 44 };
+    const chartWidth = width - margin.left - margin.right;
+    const chartHeight = height - margin.top - margin.bottom;
+
+    const sorted = [...teamMatches].sort((left, right) => parseMatchDate(left.date) - parseMatchDate(right.date));
+    if (!sorted.length) {
+        return;
+    }
+
+    const xScale = (index) => {
+        if (sorted.length === 1) return margin.left + chartWidth / 2;
+        return margin.left + (index / (sorted.length - 1)) * chartWidth;
+    };
+    const yScale = (value) => margin.top + chartHeight - (value / 10) * chartHeight;
+
+    const xAxis = document.createElementNS(ns, 'line');
+    xAxis.setAttribute('x1', margin.left);
+    xAxis.setAttribute('y1', margin.top + chartHeight);
+    xAxis.setAttribute('x2', margin.left + chartWidth);
+    xAxis.setAttribute('y2', margin.top + chartHeight);
+    xAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)');
+    xAxis.setAttribute('stroke-width', '1.2');
+    addChartEnterClass(xAxis, 'chart-grid-enter', 0);
+    svg.appendChild(xAxis);
+
+    const yAxis = document.createElementNS(ns, 'line');
+    yAxis.setAttribute('x1', margin.left);
+    yAxis.setAttribute('y1', margin.top);
+    yAxis.setAttribute('x2', margin.left);
+    yAxis.setAttribute('y2', margin.top + chartHeight);
+    yAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)');
+    yAxis.setAttribute('stroke-width', '1.2');
+    addChartEnterClass(yAxis, 'chart-grid-enter', 40);
+    svg.appendChild(yAxis);
+
+    [0, 2, 4, 6, 8, 10].forEach(tick => {
+        const y = yScale(tick);
+
+        const grid = document.createElementNS(ns, 'line');
+        grid.setAttribute('x1', margin.left);
+        grid.setAttribute('y1', y);
+        grid.setAttribute('x2', margin.left + chartWidth);
+        grid.setAttribute('y2', y);
+        grid.setAttribute('stroke', 'rgba(245,240,232,0.1)');
+        grid.setAttribute('stroke-width', '1');
+        addChartEnterClass(grid, 'chart-grid-enter', 80 + tick * 24);
+        svg.appendChild(grid);
+
+        const tickLabel = document.createElementNS(ns, 'text');
+        tickLabel.setAttribute('x', margin.left - 8);
+        tickLabel.setAttribute('y', y + 4);
+        tickLabel.setAttribute('text-anchor', 'end');
+        tickLabel.setAttribute('font-family', 'DM Sans');
+        tickLabel.setAttribute('font-size', '10');
+        tickLabel.setAttribute('fill', 'rgba(245,240,232,0.72)');
+        tickLabel.textContent = tick;
+        svg.appendChild(tickLabel);
+    });
+
+    const yTitle = document.createElementNS(ns, 'text');
+    yTitle.setAttribute('x', 13);
+    yTitle.setAttribute('y', margin.top + chartHeight / 2);
+    yTitle.setAttribute('text-anchor', 'middle');
+    yTitle.setAttribute('font-family', 'Bebas Neue');
+    yTitle.setAttribute('font-size', '11');
+    yTitle.setAttribute('letter-spacing', '0.08em');
+    yTitle.setAttribute('fill', 'rgba(245,240,232,0.82)');
+    yTitle.setAttribute('transform', `rotate(-90, 13, ${margin.top + chartHeight / 2})`);
+    yTitle.textContent = 'ENGAGEMENT';
+    svg.appendChild(yTitle);
+
+    const points = sorted.map((match, index) => `${xScale(index)},${yScale(match.involvement)}`);
+    const path = document.createElementNS(ns, 'polyline');
+    path.setAttribute('points', points.join(' '));
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', '#ba9850');
+    path.setAttribute('stroke-width', '2.2');
+    svg.appendChild(path);
+    addChartEnterClass(path, 'chart-line-enter', 60);
+
+    sorted.forEach((match, index) => {
+        const cx = xScale(index);
+        const cy = yScale(match.involvement);
+        const opponent = match.home === teamName ? match.away : match.home;
+
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('cx', cx);
+        dot.setAttribute('cy', cy);
+        dot.setAttribute('r', '4.8');
+        dot.setAttribute('fill', emotionColors[match.emotion] || '#ba9850');
+        dot.setAttribute('stroke', '#eef2eb');
+        dot.setAttribute('stroke-width', '1.2');
+        dot.classList.add('analysis-chart-dot');
+        addChartEnterClass(dot, 'chart-dot-enter', 230 + index * 70);
+
+        const title = document.createElementNS(ns, 'title');
+        title.textContent = `${teamName} vs ${opponent} (${match.date})\nEngagement: ${match.involvement}`;
+        dot.appendChild(title);
+
+        svg.appendChild(dot);
+
+        const xLabel = document.createElementNS(ns, 'text');
+        xLabel.setAttribute('x', cx);
+        xLabel.setAttribute('y', margin.top + chartHeight + 16);
+        xLabel.setAttribute('text-anchor', 'middle');
+        xLabel.setAttribute('font-family', 'DM Sans');
+        xLabel.setAttribute('font-size', '9');
+        xLabel.setAttribute('fill', 'rgba(245,240,232,0.7)');
+        xLabel.textContent = getShortName(opponent);
+        addChartEnterClass(xLabel, 'chart-text-enter', 270 + index * 60);
+        svg.appendChild(xLabel);
+    });
+}
+
+function renderTeamEmotionChart(teamMatches) {
+    const svg = document.getElementById('team-emotion-svg');
+    if (!svg) {
+        return;
+    }
+
+    const ns = 'http://www.w3.org/2000/svg';
+    svg.innerHTML = '';
+
+    const width = 560;
+    const height = 280;
+    const margin = { top: 24, right: 20, bottom: 54, left: 44 };
+    const chartWidth = width - margin.left - margin.right;
+    const chartHeight = height - margin.top - margin.bottom;
+
+    const orderedEmotions = ['Happy', 'Sad', 'Entertained', 'Neutral'];
+    const counts = orderedEmotions.map(emotion => ({
+        emotion,
+        count: teamMatches.filter(match => match.emotion === emotion).length
+    }));
+    const maxCount = Math.max(...counts.map(item => item.count), 1);
+
+    const xAxis = document.createElementNS(ns, 'line');
+    xAxis.setAttribute('x1', margin.left);
+    xAxis.setAttribute('y1', margin.top + chartHeight);
+    xAxis.setAttribute('x2', margin.left + chartWidth);
+    xAxis.setAttribute('y2', margin.top + chartHeight);
+    xAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)');
+    xAxis.setAttribute('stroke-width', '1.2');
+    addChartEnterClass(xAxis, 'chart-grid-enter', 0);
+    svg.appendChild(xAxis);
+
+    const yAxis = document.createElementNS(ns, 'line');
+    yAxis.setAttribute('x1', margin.left);
+    yAxis.setAttribute('y1', margin.top);
+    yAxis.setAttribute('x2', margin.left);
+    yAxis.setAttribute('y2', margin.top + chartHeight);
+    yAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)');
+    yAxis.setAttribute('stroke-width', '1.2');
+    addChartEnterClass(yAxis, 'chart-grid-enter', 40);
+    svg.appendChild(yAxis);
+
+    const bandWidth = chartWidth / counts.length;
+    const barPad = 16;
+    const teamBarWidth = Math.max(14, bandWidth - 2 * barPad);
+
+    const maxCountTick = Math.ceil(maxCount);
+    for (let tick = 0; tick <= maxCountTick; tick++) {
+        const y = margin.top + chartHeight - (tick / maxCount) * chartHeight;
+
+        const tickLine = document.createElementNS(ns, 'line');
+        tickLine.setAttribute('x1', margin.left);
+        tickLine.setAttribute('y1', y);
+        tickLine.setAttribute('x2', margin.left + chartWidth);
+        tickLine.setAttribute('y2', y);
+        tickLine.setAttribute('stroke', 'rgba(245,240,232,0.1)');
+        tickLine.setAttribute('stroke-width', '1');
+        svg.appendChild(tickLine);
+
+        const tickLabel = document.createElementNS(ns, 'text');
+        tickLabel.setAttribute('x', margin.left - 8);
+        tickLabel.setAttribute('y', y + 4);
+        tickLabel.setAttribute('text-anchor', 'end');
+        tickLabel.setAttribute('font-family', 'DM Sans');
+        tickLabel.setAttribute('font-size', '10');
+        tickLabel.setAttribute('fill', 'rgba(245,240,232,0.72)');
+        tickLabel.textContent = tick;
+        svg.appendChild(tickLabel);
+    }
+
+    const yTitle2 = document.createElementNS(ns, 'text');
+    yTitle2.setAttribute('x', 13);
+    yTitle2.setAttribute('y', margin.top + chartHeight / 2);
+    yTitle2.setAttribute('text-anchor', 'middle');
+    yTitle2.setAttribute('font-family', 'Bebas Neue');
+    yTitle2.setAttribute('font-size', '11');
+    yTitle2.setAttribute('letter-spacing', '0.08em');
+    yTitle2.setAttribute('fill', 'rgba(245,240,232,0.82)');
+    yTitle2.setAttribute('transform', `rotate(-90, 13, ${margin.top + chartHeight / 2})`);
+    yTitle2.textContent = 'MATCHES';
+    svg.appendChild(yTitle2);
+
+    counts.forEach((item, index) => {
+        const barHeight = (item.count / maxCount) * chartHeight;
+        const x = margin.left + index * bandWidth + barPad;
+        const y = margin.top + chartHeight - barHeight;
+
+        const bar = document.createElementNS(ns, 'rect');
+        bar.setAttribute('x', x);
+        bar.setAttribute('y', y);
+        bar.setAttribute('width', teamBarWidth);
+        bar.setAttribute('height', Math.max(1, barHeight));
+        bar.setAttribute('rx', '4');
+        bar.setAttribute('fill', emotionColors[item.emotion] || '#ba9850');
+        bar.setAttribute('opacity', '0.92');
+        addChartEnterClass(bar, 'chart-bar-enter', 130 + index * 90);
+        svg.appendChild(bar);
+
+        const value = document.createElementNS(ns, 'text');
+        value.setAttribute('x', x + teamBarWidth / 2);
+        value.setAttribute('y', y - 6);
+        value.setAttribute('text-anchor', 'middle');
+        value.setAttribute('font-family', 'DM Sans');
+        value.setAttribute('font-size', '10');
+        value.setAttribute('fill', 'rgba(245,240,232,0.78)');
+        value.textContent = item.count;
+        addChartEnterClass(value, 'chart-text-enter', 190 + index * 85);
+        svg.appendChild(value);
+
+        const label = document.createElementNS(ns, 'text');
+        label.setAttribute('x', x + teamBarWidth / 2);
+        label.setAttribute('y', margin.top + chartHeight + 18);
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('font-family', 'DM Sans');
+        label.setAttribute('font-size', '9');
+        label.setAttribute('fill', 'rgba(245,240,232,0.72)');
+        label.textContent = item.emotion;
+        addChartEnterClass(label, 'chart-text-enter', 220 + index * 85);
+        svg.appendChild(label);
+    });
+}
+
+function getTotalGoals(match) {
+    return match.goalsHome + match.goalsAway;
+}
+
+function applyDynamicBackgroundAccentFromEmotion(emotion) {
+    const baseColor = emotionColors[emotion] || '#ba9850';
+    const accent = hexToRgba(baseColor, 0.16);
+    document.documentElement.style.setProperty('--dynamic-accent', accent);
+}
+
+function hexToRgba(hex, alpha) {
+    const normalized = String(hex).replace('#', '');
+    if (normalized.length !== 6) {
+        return `rgba(186, 152, 80, ${alpha})`;
+    }
+
+    const red = parseInt(normalized.slice(0, 2), 16);
+    const green = parseInt(normalized.slice(2, 4), 16);
+    const blue = parseInt(normalized.slice(4, 6), 16);
+
+    if ([red, green, blue].some(value => Number.isNaN(value))) {
+        return `rgba(186, 152, 80, ${alpha})`;
+    }
+
+    return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+}
+
+// === SECTION: EXPORT CHARTS ===
+
+function initializeExportControls() {
+    const exportAllPlotsButton = document.getElementById('export-all-plots');
+    const exportPngButton = document.getElementById('export-all-png');
+    const exportSvgButton = document.getElementById('export-all-svg');
+
+    if (exportAllPlotsButton) {
+        exportAllPlotsButton.addEventListener('click', async () => {
+            await exportAllPlotsWithPicker(exportAllPlotsButton);
+        });
+    }
+
+    if (exportPngButton) {
+        exportPngButton.addEventListener('click', async () => {
+            await exportAllCharts('png', exportPngButton);
+        });
+    }
+
+    if (exportSvgButton) {
+        exportSvgButton.addEventListener('click', async () => {
+            await exportAllCharts('svg', exportSvgButton);
+        });
+    }
+}
+
+async function exportAllPlotsWithPicker(triggerButton) {
+    maybeWarnFileProtocolExportLimitations();
+
+    const originalLabel = triggerButton ? triggerButton.textContent : '';
+    const canUseDirectoryPicker = typeof window.showDirectoryPicker === 'function';
+    let directoryHandle = null;
+
+    if (triggerButton) {
+        triggerButton.disabled = true;
+        triggerButton.textContent = canUseDirectoryPicker ? 'Choose destination...' : 'Preparing export...';
+    }
+
+    try {
+        if (canUseDirectoryPicker) {
+            try {
+                directoryHandle = await requestDirectoryHandleForExport();
+            } catch (pickerError) {
+                if (pickerError && pickerError.name === 'AbortError') {
+                    return;
+                }
+
+                console.warn('Directory picker unavailable for this context. Falling back to browser downloads.', pickerError);
+                directoryHandle = null;
+            }
+        }
+
+        if (triggerButton) {
+            triggerButton.textContent = 'Preparing export...';
+        }
+
+        await ensureExportContextReady();
+        const assets = await collectAllExportAssets();
+
+        if (!assets.length) {
+            alert('No exportable charts were found on the page.');
+            return;
+        }
+
+        const saveResult = await saveAssetsToUserLocation(assets, directoryHandle);
+        if (!saveResult) {
+            return;
+        }
+
+        if (saveResult.method === 'directory') {
+            alert(`Saved ${assets.length} files to the selected folder.`);
+        } else {
+            alert(`Started ${assets.length} browser downloads. If the browser blocks multiple files, allow automatic downloads for this site and run again.`);
+        }
+    } catch (error) {
+        if (error && error.name === 'AbortError') {
+            return;
+        }
+        console.error('Unable to export plots', error);
+        alert('Unable to export plots. Open the console for details.');
+    } finally {
+        if (triggerButton) {
+            triggerButton.disabled = false;
+            triggerButton.textContent = originalLabel;
+        }
+    }
+}
+
+async function requestDirectoryHandleForExport() {
+    if (typeof window.showDirectoryPicker !== 'function') {
+        return null;
+    }
+
+    try {
+        return await window.showDirectoryPicker({ mode: 'readwrite' });
+    } catch (error) {
+        if (error && error.name === 'TypeError') {
+            return window.showDirectoryPicker();
+        }
+
+        throw error;
+    }
+}
+
+async function ensureExportContextReady() {
+    renderAggregatedAnalysis();
+
+    const teamSelect = document.getElementById('team-select');
+    if (teamSelect && !teamSelect.disabled) {
+        const selectedTeam = teamSelect.value || teamSelect.options[0]?.value;
+        if (selectedTeam) {
+            teamSelect.value = selectedTeam;
+            updateTeamStatistics(selectedTeam);
+        }
+    }
+
+    const matchSelect = document.getElementById('match-select');
+    if (matchSelect) {
+        if (matchSelect.value === '') {
+            currentMatchId = null;
+            updateScatterplotSelection(-1);
+            displayAverageInvolvement();
+        } else {
+            const matchId = Number(matchSelect.value);
+            if (!Number.isNaN(matchId)) {
+                showMatch(matchId);
+            }
+        }
+    }
+
+    await waitForExportTick(900);
+}
+
+async function collectAllExportAssets() {
+    const assets = [];
+    const svgElements = getExportableSvgElements();
+
+    for (const svgElement of svgElements) {
+        const pngBlob = await svgElementToPngBlob(svgElement);
+        assets.push({
+            fileName: `${getExportFileNameBase(svgElement)}.png`,
+            blob: pngBlob
+        });
+    }
+
+    const cardTargets = getSectionCardTargetsForExport();
+    for (const target of cardTargets) {
+        const asset = await captureCardAsAsset(target);
+        if (asset) {
+            assets.push(asset);
+        }
+    }
+
+    return assets;
+}
+
+function getSectionCardTargetsForExport() {
+    return [
+        {
+            elementId: 'left-block',
+            fileName: 'section1_scatterplot_card.png'
+        },
+        {
+            elementId: 'right-wrapper',
+            fileName: 'section1_match_insights_card.png'
+        },
+        {
+            elementId: 'legend-section',
+            fileName: 'section1_legend_card.png'
+        },
+        {
+            elementId: 'team-layout',
+            fileName: `section3_team_statistics_${getSelectedTeamLabelForFileName()}_card.png`
+        }
+    ];
+}
+
+function getSelectedTeamLabelForFileName() {
+    const teamSelect = document.getElementById('team-select');
+    const teamLabel = teamSelect && teamSelect.value
+        ? teamSelect.value
+        : 'selected_team';
+
+    return slugifyFilePart(teamLabel);
+}
+
+function slugifyFilePart(value) {
+    return String(value || 'item')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '') || 'item';
+}
+
+async function captureCardAsAsset(target) {
+    const element = document.getElementById(target.elementId);
+    if (!element) {
+        return null;
+    }
+
+    if (target.elementId === 'right-wrapper') {
+        const pitchSvg = document.getElementById('pitch-svg');
+        if (pitchSvg) {
+            await waitForSvgReadyForExport(pitchSvg);
+        }
+    }
+
+    await waitForElementImagesLoaded(element);
+
+    await waitForExportTick(120);
+    const blob = await captureElementAsPngBlob(element);
+    return {
+        fileName: target.fileName,
+        blob
+    };
+}
+
+async function captureElementAsPngBlob(element) {
+    if (typeof window.html2canvas !== 'function') {
+        throw new Error('html2canvas is not available.');
+    }
+
+    const { host, clone } = createOffscreenCaptureClone(element);
+
+    try {
+        await prepareCloneForSafeCanvasExport(clone);
+        await waitForElementImagesLoaded(clone);
+        await waitForExportTick(70);
+
+        try {
+            return await renderHtmlElementToPngBlob(clone);
+        } catch (error) {
+            if (!isTaintedCanvasError(error)) {
+                throw error;
+            }
+
+            stripImagesForSafeCloneCapture(clone);
+            await waitForExportTick(50);
+            return await renderHtmlElementToPngBlob(clone);
+        }
+    } finally {
+        host.remove();
+    }
+}
+
+function createOffscreenCaptureClone(element) {
+    const rect = element.getBoundingClientRect();
+    const host = document.createElement('div');
+    host.style.position = 'fixed';
+    host.style.left = '-20000px';
+    host.style.top = '0';
+    host.style.pointerEvents = 'none';
+    host.style.opacity = '1';
+    host.style.zIndex = '-1';
+
+    const width = Math.max(1, Math.round(rect.width || element.offsetWidth || 1));
+    host.style.width = `${width}px`;
+
+    const clone = element.cloneNode(true);
+    clone.style.width = `${width}px`;
+    clone.style.maxWidth = 'none';
+
+    host.appendChild(clone);
+    document.body.appendChild(host);
+    return { host, clone };
+}
+
+async function prepareCloneForSafeCanvasExport(cloneRoot) {
+    const svgImageNodes = Array.from(cloneRoot.querySelectorAll('svg image'));
+    for (const imageNode of svgImageNodes) {
+        const href = getImageNodeHref(imageNode);
+        if (!href || /^(data:|blob:)/i.test(href)) {
+            continue;
+        }
+
+        try {
+            const dataUrl = await imageUrlToDataUrl(toAbsoluteUrl(href));
+            imageNode.setAttribute('href', dataUrl);
+            imageNode.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', dataUrl);
+        } catch (error) {
+            imageNode.setAttribute('opacity', '0');
+            revealBadgeFallbackInClone(imageNode);
+        }
+    }
+
+    const htmlImageNodes = Array.from(cloneRoot.querySelectorAll('img'));
+    for (const imageNode of htmlImageNodes) {
+        const source = imageNode.currentSrc || imageNode.getAttribute('src');
+        if (!source || /^(data:|blob:)/i.test(source)) {
+            continue;
+        }
+
+        try {
+            const dataUrl = await imageUrlToDataUrl(toAbsoluteUrl(source));
+            await setImageSourceAndWait(imageNode, dataUrl);
+        } catch (error) {
+            hideImageNodeForCloneCapture(imageNode);
+        }
+    }
+}
+
+function revealBadgeFallbackInClone(svgImageNode) {
+    const badgeGroup = svgImageNode.closest('g');
+    if (!badgeGroup) {
+        return;
+    }
+
+    const placeholderCircle = badgeGroup.querySelector('circle');
+    const placeholderText = badgeGroup.querySelector('text');
+
+    if (placeholderCircle) {
+        placeholderCircle.style.opacity = '1';
+    }
+
+    if (placeholderText) {
+        placeholderText.style.opacity = '1';
+    }
+}
+
+function hideImageNodeForCloneCapture(imageNode) {
+    imageNode.hidden = true;
+    imageNode.style.display = 'none';
+
+    const fallbackNode = imageNode.parentElement
+        ? imageNode.parentElement.querySelector('.team-selected-badge-fallback')
+        : null;
+
+    if (fallbackNode) {
+        fallbackNode.hidden = false;
+    }
+}
+
+async function setImageSourceAndWait(imageNode, source, timeoutMs = 1800) {
+    await new Promise(resolve => {
+        let settled = false;
+        const finalize = () => {
+            if (settled) {
+                return;
+            }
+
+            settled = true;
+            resolve();
+        };
+
+        imageNode.addEventListener('load', finalize, { once: true });
+        imageNode.addEventListener('error', finalize, { once: true });
+        imageNode.setAttribute('src', source);
+        imageNode.src = source;
+
+        if (imageNode.complete) {
+            finalize();
+            return;
+        }
+
+        setTimeout(finalize, timeoutMs);
+    });
+}
+
+function stripImagesForSafeCloneCapture(cloneRoot) {
+    cloneRoot.querySelectorAll('svg image').forEach(imageNode => {
+        imageNode.setAttribute('opacity', '0');
+        revealBadgeFallbackInClone(imageNode);
+    });
+
+    cloneRoot.querySelectorAll('img').forEach(imageNode => {
+        hideImageNodeForCloneCapture(imageNode);
+    });
+}
+
+function isTaintedCanvasError(error) {
+    const errorMessage = error && typeof error.message === 'string' ? error.message : '';
+    return Boolean(error && (error.name === 'SecurityError' || /tainted canvases/i.test(errorMessage)));
+}
+
+async function renderHtmlElementToPngBlob(element) {
+    const canvas = await window.html2canvas(element, {
+        backgroundColor: null,
+        scale: 2,
+        useCORS: true,
+        allowTaint: false,
+        logging: false
+    });
+
+    const pngBlob = await new Promise((resolve, reject) => {
+        try {
+            canvas.toBlob(blob => {
+                if (!blob) {
+                    reject(new Error('Unable to generate PNG image data for card export.'));
+                    return;
+                }
+
+                resolve(blob);
+            }, 'image/png');
+        } catch (error) {
+            reject(error);
+        }
+    });
+
+    return pngBlob;
+}
+
+async function saveAssetsToUserLocation(assets, directoryHandle) {
+    if (directoryHandle) {
+        try {
+            const hasPermission = await ensureDirectoryWritePermission(directoryHandle);
+            if (hasPermission) {
+                for (const asset of assets) {
+                    const fileHandle = await directoryHandle.getFileHandle(asset.fileName, { create: true });
+                    const writable = await fileHandle.createWritable();
+                    await writable.write(asset.blob);
+                    await writable.close();
+                }
+
+                return { method: 'directory' };
+            }
+        } catch (error) {
+            console.warn('Unable to write to selected directory. Falling back to browser downloads.', error);
+        }
+    }
+
+    for (const asset of assets) {
+        triggerBlobDownload(asset.blob, asset.fileName);
+        await waitForExportTick(120);
+    }
+
+    return { method: 'downloads' };
+}
+
+async function ensureDirectoryWritePermission(directoryHandle) {
+    if (!directoryHandle || typeof directoryHandle.queryPermission !== 'function') {
+        return true;
+    }
+
+    const options = { mode: 'readwrite' };
+    const currentPermission = await directoryHandle.queryPermission(options);
+    if (currentPermission === 'granted') {
+        return true;
+    }
+
+    if (typeof directoryHandle.requestPermission === 'function') {
+        const requestedPermission = await directoryHandle.requestPermission(options);
+        return requestedPermission === 'granted';
+    }
+
+    return false;
+}
+
+async function exportAllCharts(format, triggerButton) {
+    maybeWarnFileProtocolExportLimitations();
+
+    await ensureExportContextReady();
+    const svgElements = getExportableSvgElements();
+
+    if (!svgElements.length) {
+        return;
+    }
+
+    const originalLabel = triggerButton ? triggerButton.textContent : '';
+
+    if (triggerButton) {
+        triggerButton.disabled = true;
+        triggerButton.textContent = `Preparing ${format.toUpperCase()}...`;
+    }
+
+    try {
+        for (const svgElement of svgElements) {
+            if (format === 'png') {
+                await downloadSvgAsPng(svgElement);
+            } else {
+                await downloadSvgAsSvg(svgElement);
+            }
+
+            await waitForExportTick(90);
+        }
+    } catch (error) {
+        console.error(`Unable to export ${format.toUpperCase()} charts`, error);
+        alert(`Unable to export ${format.toUpperCase()} charts. Open the console for details.`);
+    } finally {
+        if (triggerButton) {
+            triggerButton.disabled = false;
+            triggerButton.textContent = originalLabel;
+        }
+    }
+}
+
+function getExportableSvgElements() {
+    const exportIds = [
+        'scatterplot-svg',
+        'pitch-svg',
+        'emotion-breakdown-svg',
+        'analysis-scatter-svg',
+        'engagement-by-emotion-svg',
+        'engagement-by-fantasy-svg',
+        'match-outcome-svg',
+        'engagement-journey-svg',
+        'team-engagement-svg',
+        'team-emotion-svg'
+    ];
+
+    return exportIds
+        .map(id => document.getElementById(id))
+        .filter(Boolean);
+}
+
+function getExportFileNameBase(svgElement) {
+    const exportNameMap = {
+        'scatterplot-svg': '01_my_emotional_season',
+        'pitch-svg': '02_match_insights_pitch',
+        'emotion-breakdown-svg': '03_emotion_distribution',
+        'analysis-scatter-svg': '04_engagement_vs_goals',
+        'engagement-by-emotion-svg': '05_avg_engagement_by_emotion',
+        'engagement-by-fantasy-svg': '06_engagement_by_fantasy_players',
+        'match-outcome-svg': '07_engagement_by_match_outcome',
+        'engagement-journey-svg': '08_engagement_journey',
+        'team-engagement-svg': '09_team_engagement_timeline',
+        'team-emotion-svg': '10_team_emotion_distribution'
+    };
+
+    if (exportNameMap[svgElement.id]) {
+        return exportNameMap[svgElement.id];
+    }
+
+    return String(svgElement.id || 'chart')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '') || 'chart';
+}
+
+async function serializeSvgForExport(svgElement) {
+    const clone = svgElement.cloneNode(true);
+    const { width, height } = getSvgRenderSize(svgElement);
+
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    clone.setAttribute('width', `${Math.max(1, Math.round(width))}`);
+    clone.setAttribute('height', `${Math.max(1, Math.round(height))}`);
+
+    if (!clone.getAttribute('viewBox')) {
+        clone.setAttribute('viewBox', `0 0 ${Math.max(1, Math.round(width))} ${Math.max(1, Math.round(height))}`);
+    }
+
+    absolutizeSvgImageLinks(clone);
+    await inlineSvgImageDataUrls(clone);
+    inlineSvgComputedStyles(svgElement, clone);
+
+    const serializer = new XMLSerializer();
+    return serializer.serializeToString(clone);
+}
+
+async function inlineSvgImageDataUrls(svgClone) {
+    const imageNodes = Array.from(svgClone.querySelectorAll('image'));
+
+    for (const imageNode of imageNodes) {
+        const href = getImageNodeHref(imageNode);
+        if (!href || /^data:/i.test(href)) {
+            continue;
+        }
+
+        const absoluteHref = toAbsoluteUrl(href);
+
+        try {
+            const dataUrl = await imageUrlToDataUrl(absoluteHref);
+            imageNode.setAttribute('href', dataUrl);
+            imageNode.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', dataUrl);
+        } catch (error) {
+            console.warn('Unable to inline SVG image for export. Keeping absolute URL.', absoluteHref, error);
+            imageNode.setAttribute('href', absoluteHref);
+            imageNode.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', absoluteHref);
+        }
+    }
+}
+
+async function imageUrlToDataUrl(url) {
+    if (isFileProtocolContext()) {
+        throw new Error('Local file protocol prevents safe image inlining for export.');
+    }
+
+    try {
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`Image request failed with status ${response.status}`);
+        }
+
+        const blob = await response.blob();
+        return blobToDataUrl(blob);
+    } catch (fetchError) {
+        if (isFileProtocolContext()) {
+            throw fetchError;
+        }
+
+        const image = await loadImageFromUrl(url, false);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, image.naturalWidth || image.width || 512);
+        canvas.height = Math.max(1, image.naturalHeight || image.height || 512);
+
+        const context = canvas.getContext('2d');
+        if (!context) {
+            throw fetchError;
+        }
+
+        context.drawImage(image, 0, 0);
+        return canvas.toDataURL('image/png');
+    }
+}
+
+function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            if (typeof reader.result === 'string') {
+                resolve(reader.result);
+                return;
+            }
+
+            reject(new Error('Unable to convert image blob to data URL.'));
+        };
+        reader.onerror = () => reject(new Error('Unable to read image blob for export.'));
+        reader.readAsDataURL(blob);
+    });
+}
+
+async function waitForSvgReadyForExport(svgElement) {
+    if (!svgElement) {
+        return;
+    }
+
+    await waitForExportTick(110);
+    await waitForSvgImagesLoaded(svgElement);
+
+    if (svgElement.id === 'pitch-svg') {
+        await waitForPitchBadgesVisibility(svgElement);
+    }
+}
+
+async function waitForSvgImagesLoaded(svgElement) {
+    const imageNodes = Array.from(svgElement.querySelectorAll('image'));
+    if (!imageNodes.length) {
+        return;
+    }
+
+    const urls = Array.from(new Set(
+        imageNodes
+            .map(node => getImageNodeHref(node))
+            .filter(Boolean)
+            .map(href => toAbsoluteUrl(href))
+    ));
+
+    if (!urls.length) {
+        return;
+    }
+
+    await Promise.all(
+        urls.map(url => loadImageFromUrl(url).catch(() => null))
+    );
+}
+
+async function waitForElementImagesLoaded(element, timeoutMs = 3200) {
+    const imageNodes = Array.from(element.querySelectorAll('img'));
+    if (!imageNodes.length) {
+        return;
+    }
+
+    const pendingNodes = imageNodes.filter(node => !(node.complete && node.naturalWidth > 0));
+    if (!pendingNodes.length) {
+        return;
+    }
+
+    await Promise.race([
+        Promise.all(
+            pendingNodes.map(node => new Promise(resolve => {
+                node.addEventListener('load', () => resolve(), { once: true });
+                node.addEventListener('error', () => resolve(), { once: true });
+            }))
+        ),
+        waitForExportTick(timeoutMs)
+    ]);
+}
+
+async function waitForPitchBadgesVisibility(svgElement, timeoutMs = 3600) {
+    const startedAt = Date.now();
+
+    while (Date.now() - startedAt < timeoutMs) {
+        const badgeImages = Array.from(svgElement.querySelectorAll('#badge-home image, #badge-away image'));
+
+        if (!badgeImages.length || badgeImages.every(imageNode => isSvgImageVisible(imageNode))) {
+            return;
+        }
+
+        await waitForExportTick(90);
+    }
+}
+
+function isSvgImageVisible(imageNode) {
+    const attrOpacity = imageNode.getAttribute('opacity');
+    const inlineOpacity = imageNode.style ? imageNode.style.opacity : '';
+    const computedOpacity = window.getComputedStyle(imageNode).opacity;
+
+    const candidate = [attrOpacity, inlineOpacity, computedOpacity]
+        .find(value => value !== null && value !== undefined && value !== '');
+
+    if (candidate === undefined) {
+        return true;
+    }
+
+    const numeric = Number(candidate);
+    if (Number.isNaN(numeric)) {
+        return true;
+    }
+
+    return numeric > 0.01;
+}
+
+function getImageNodeHref(imageNode) {
+    return imageNode.getAttribute('href') || imageNode.getAttributeNS('http://www.w3.org/1999/xlink', 'href');
+}
+
+function toAbsoluteUrl(url) {
+    if (!url || /^(data:|blob:|https?:)/i.test(url)) {
+        return url;
+    }
+
+    return new URL(url, window.location.href).href;
+}
+
+function getSvgRenderSize(svgElement) {
+    const rect = svgElement.getBoundingClientRect();
+    let width = rect.width;
+    let height = rect.height;
+
+    if (!width || !height) {
+        const viewBox = svgElement.getAttribute('viewBox');
+        if (viewBox) {
+            const parts = viewBox.split(/\s+/).map(Number);
+            if (parts.length === 4 && parts.every(value => !Number.isNaN(value))) {
+                width = parts[2];
+                height = parts[3];
+            }
+        }
+    }
+
+    if (!width) {
+        width = Number(svgElement.getAttribute('width')) || 800;
+    }
+
+    if (!height) {
+        height = Number(svgElement.getAttribute('height')) || 450;
+    }
+
+    return { width, height };
+}
+
+function absolutizeSvgImageLinks(svgClone) {
+    const images = svgClone.querySelectorAll('image');
+
+    images.forEach(imageNode => {
+        const href = getImageNodeHref(imageNode);
+
+        if (!href || /^(data:|blob:|https?:)/i.test(href)) {
+            return;
+        }
+
+        const absoluteHref = toAbsoluteUrl(href);
+        imageNode.setAttribute('href', absoluteHref);
+        imageNode.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', absoluteHref);
+    });
+}
+
+function inlineSvgComputedStyles(sourceSvg, targetSvg) {
+    const sourceNodes = sourceSvg.querySelectorAll('*');
+    const targetNodes = targetSvg.querySelectorAll('*');
+    const trackedProperties = [
+        'fill',
+        'stroke',
+        'stroke-width',
+        'stroke-linecap',
+        'stroke-linejoin',
+        'stroke-dasharray',
+        'stroke-dashoffset',
+        'opacity',
+        'font-family',
+        'font-size',
+        'font-weight',
+        'font-style',
+        'letter-spacing',
+        'text-anchor'
+    ];
+
+    for (let index = 0; index < sourceNodes.length; index++) {
+        const sourceNode = sourceNodes[index];
+        const targetNode = targetNodes[index];
+        if (!sourceNode || !targetNode) {
+            continue;
+        }
+
+        const computed = window.getComputedStyle(sourceNode);
+
+        trackedProperties.forEach(property => {
+            const value = computed.getPropertyValue(property);
+            if (value && value !== 'none' && value !== 'normal' && value !== 'auto') {
+                targetNode.style.setProperty(property, value);
+            }
+        });
+    }
+}
+
+async function svgElementToSvgBlob(svgElement) {
+    await waitForSvgReadyForExport(svgElement);
+    const content = await serializeSvgForExport(svgElement);
+    return new Blob([content], { type: 'image/svg+xml;charset=utf-8' });
+}
+
+async function downloadSvgAsSvg(svgElement) {
+    const blob = await svgElementToSvgBlob(svgElement);
+    const fileName = `${getExportFileNameBase(svgElement)}.svg`;
+    triggerBlobDownload(blob, fileName);
+}
+
+async function svgElementToPngBlob(svgElement) {
+    await waitForSvgReadyForExport(svgElement);
+    try {
+        const content = await serializeSvgForExport(svgElement);
+        const svgBlob = new Blob([content], { type: 'image/svg+xml;charset=utf-8' });
+        const objectUrl = URL.createObjectURL(svgBlob);
+
+        try {
+            const image = await loadImageFromUrl(objectUrl);
+            const { width, height } = getSvgRenderSize(svgElement);
+            const scale = 2;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(width * scale));
+            canvas.height = Math.max(1, Math.round(height * scale));
+
+            const context = canvas.getContext('2d');
+            if (!context) {
+                throw new Error('Canvas context not available for PNG export.');
+            }
+
+            context.setTransform(scale, 0, 0, scale, 0, 0);
+            context.drawImage(image, 0, 0, width, height);
+
+            const pngBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            if (!pngBlob) {
+                throw new Error('Unable to generate PNG image data.');
+            }
+
+            return pngBlob;
+        } finally {
+            URL.revokeObjectURL(objectUrl);
+        }
+    } catch (error) {
+        if (svgElement && svgElement.id === 'pitch-svg') {
+            try {
+                return await captureElementAsPngBlob(svgElement);
+            } catch (fallbackError) {
+                console.warn('Pitch PNG fallback capture failed after SVG rasterization error.', fallbackError);
+            }
+        }
+
+        throw error;
+    }
+}
+
+async function downloadSvgAsPng(svgElement) {
+    const pngBlob = await svgElementToPngBlob(svgElement);
+    const fileName = `${getExportFileNameBase(svgElement)}.png`;
+    triggerBlobDownload(pngBlob, fileName);
+}
+
+function triggerBlobDownload(blob, fileName) {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = fileName;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+
+    setTimeout(() => {
+        URL.revokeObjectURL(url);
+    }, 500);
+}
+
+function loadImageFromUrl(url, useAnonymousCors = true) {
+    return new Promise((resolve, reject) => {
+        const image = new Image();
+        if (useAnonymousCors) {
+            image.crossOrigin = 'anonymous';
+        }
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error('Unable to load SVG data into image for export.'));
+        image.src = url;
+    });
+}
+
+function waitForExportTick(milliseconds) {
+    return new Promise(resolve => {
+        setTimeout(resolve, Math.max(0, milliseconds));
+    });
 }

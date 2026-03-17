@@ -11,98 +11,56 @@
 </head>
 <body>
     <!-- HEADER -->
-    <header>
+    <header id="site-header">
         <h1 class="main-title">EMOTIONS IN 22 PEOPLE AROUND A BALL</h1>
-        <p class="subtitle">A personal diary of 11 football nights</p>
+        <nav class="header-nav" aria-label="Main sections">
+            <a href="#data-visualization" class="header-link active" data-section="data-visualization">1) Data Visualization</a>
+            <a href="#data-analysis" class="header-link" data-section="data-analysis">2) Data Analysis</a>
+            <a href="#team-statistics" class="header-link" data-section="team-statistics">3) Team Statistics</a>
+        </nav>
     </header>
 
-    <!-- MATCH SELECTOR -->
-    <section id="selector">
-        <label for="match-input">SELECT A MATCH</label>
-        <div class="selector-input-wrap">
-            <input type="text" id="match-input" list="match-list" placeholder="Type or select a match...">
-            <button id="match-clear" type="button" aria-label="Clear selection">&#215;</button>
-        </div>
-        <datalist id="match-list">
-            <!-- Options populated by JavaScript -->
-        </datalist>
-    </section>
-
-    <!-- MAIN LAYOUT: TWO BLOCKS -->
-    <div id="main-layout">
-
-        <!-- LEGEND BAR: spans both columns -->
-        <section id="legend-section">
-        <div class="legend-grid">
-            <div class="legend-item legend-goals-item">
-                <div class="legend-description">
-                    <span class="legend-label">Goals Scored</span>
-                </div>
-                <svg width="40" height="40" viewBox="0 0 50 50" class="legend-icon">
-                    <circle cx="25" cy="25" r="13" fill="#f5f0e8" stroke="#333" stroke-width="1"/>
-                    <polygon points="25,17 29,20 27.5,25 22.5,25 21,20" fill="#333"/>
-                </svg>
-            </div>
-
-            <div class="legend-item legend-emotions-item">
-                <div class="legend-description">
-                    <span class="legend-label">Emotional State</span>
-                </div>
-                <div class="emotions-grid">
-                    <div class="emotion-swatch">
-                        <div class="emotion-color" style="background-color: #10B981;"></div>
-                        <span class="emotion-name">Happy</span>
+    <main>
+        <section id="data-visualization" class="page-section">
+            <div class="content-shell">
+                <h2 class="page-section-title scroll-reveal">1) DATA VISUALIZATION</h2>
+                <p class="viz-intro scroll-reveal">
+                    This project tracks emotional engagement during football matches and connects real-time match events with attention level, mood, and fantasy-football involvement. Every game is logged as a personal data entry, building an interactive visual diary of the season seen through one fan's eyes — capturing the emotional journey from kick-off to final whistle, match by match.
+                </p>
+                <!-- MATCH SELECTOR -->
+                <section id="selector" class="scroll-reveal">
+                    <label for="match-select">SELECT A MATCH</label>
+                    <div class="selector-input-wrap">
+                        <select id="match-select" class="dropdown-select" aria-label="Select a match">
+                            <option value="">All matches (season average)</option>
+                        </select>
                     </div>
-                    <div class="emotion-swatch">
-                        <div class="emotion-color" style="background-color: #2563EB;"></div>
-                        <span class="emotion-name">Sad</span>
-                    </div>
-                    <div class="emotion-swatch">
-                        <div class="emotion-color" style="background-color: #A855F7;"></div>
-                        <span class="emotion-name">Entertained</span>
-                    </div>
-                    <div class="emotion-swatch">
-                        <div class="emotion-color" style="background-color: #9aa5b4;"></div>
-                        <span class="emotion-name">Neutral</span>
-                    </div>
-                </div>
-            </div>
+                </section>
 
-            <div class="legend-item legend-fantasy-item">
-                <div class="legend-description">
-                    <span class="legend-label">Fantasy Players</span>
-                </div>
-                <svg width="40" height="40" viewBox="0 0 50 50" class="legend-icon">
-                    <circle cx="25" cy="17" r="5" fill="#f5f0e8"/>
-                    <rect x="20.5" y="22" width="9" height="13" fill="#f5f0e8" rx="2"/>
-                    <line x1="22" y1="35" x2="21" y2="43" stroke="#f5f0e8" stroke-width="2.5"/>
-                    <line x1="28" y1="35" x2="29" y2="43" stroke="#f5f0e8" stroke-width="2.5"/>
-                </svg>
-            </div>
-        </div>
-        </section>
+                <!-- MAIN LAYOUT: TWO BLOCKS -->
+                <div id="main-layout" class="scroll-reveal">
 
-        <!-- LEFT BLOCK: SCATTERPLOT -->
-        <div id="left-block">
-            <section id="scatterplot-area">
-                <h2 class="section-title">MY EMOTIONAL SEASON</h2>
-                <svg id="scatterplot-svg" viewBox="0 0 400 267" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Background -->
-                    <rect x="0" y="0" width="400" height="267" fill="rgba(10,46,26,0.4)" rx="4"/>
-                    <!-- Axes drawn by JS -->
-                    <g id="scatter-axes"></g>
-                    <!-- Data points drawn by JS -->
-                    <g id="scatter-dots"></g>
-                </svg>
-            </section>
-        </div>
+                    <!-- LEFT BLOCK: SCATTERPLOT -->
+                    <div id="left-block">
+                        <section id="scatterplot-area">
+                            <h2 class="section-title">MY EMOTIONAL SEASON</h2>
+                            <svg id="scatterplot-svg" viewBox="0 0 400 267" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Background -->
+                                <rect x="0" y="0" width="400" height="267" fill="rgba(10,46,26,0.4)" rx="4"/>
+                                <!-- Axes drawn by JS -->
+                                <g id="scatter-axes"></g>
+                                <!-- Data points drawn by JS -->
+                                <g id="scatter-dots"></g>
+                            </svg>
+                        </section>
+                    </div>
 
-        <!-- RIGHT BLOCK: PITCH + LEGEND -->
-        <div id="right-wrapper">
-            <h2 class="section-title">MATCH INSIGHTS</h2>
-            <div id="right-block">
-        <section id="pitch-area">
-        <svg viewBox="0 0 720 480" id="pitch-svg" xmlns="http://www.w3.org/2000/svg">
+                    <!-- RIGHT BLOCK: PITCH + LEGEND -->
+                    <div id="right-wrapper">
+                        <h2 class="section-title">MATCH INSIGHTS</h2>
+                        <div id="right-block">
+                    <section id="pitch-area">
+                    <svg viewBox="0 0 720 480" id="pitch-svg" xmlns="http://www.w3.org/2000/svg">
             <defs>
                 <!-- Grass stripe pattern -->
                 <pattern id="grassPattern" patternUnits="userSpaceOnUse" width="80" height="480">
@@ -199,13 +157,201 @@
                 <text x="360" y="268" font-family="Bebas Neue" font-size="9" fill="#f5f0e8" text-anchor="middle" letter-spacing="0.15em">INVOLVEMENT</text>
             </g>
             
-        </svg>
-    </section>
+                    </svg>
+                </section>
 
-        </div><!-- end #right-block -->
-        </div><!-- end #right-wrapper -->
-    </div><!-- end #main-layout -->
+                    </div><!-- end #right-block -->
+                    </div><!-- end #right-wrapper -->
 
+                    <!-- LEGEND BAR: spans both columns and sits under both plots -->
+                    <section id="legend-section">
+                    <div class="legend-grid">
+                        <div class="legend-item legend-goals-item">
+                            <div class="legend-description">
+                                <span class="legend-label">Goals Scored</span>
+                            </div>
+                            <svg width="40" height="40" viewBox="0 0 50 50" class="legend-icon">
+                                <circle cx="25" cy="25" r="13" fill="#f5f0e8" stroke="#333" stroke-width="1"/>
+                                <polygon points="25,17 29,20 27.5,25 22.5,25 21,20" fill="#333"/>
+                            </svg>
+                        </div>
+
+                        <div class="legend-item legend-emotions-item">
+                            <div class="legend-description">
+                                <span class="legend-label">Emotional State</span>
+                            </div>
+                            <div class="emotions-grid">
+                                <div class="emotion-swatch">
+                                    <div class="emotion-color" style="background-color: #10B981;"></div>
+                                    <span class="emotion-name">Happy</span>
+                                </div>
+                                <div class="emotion-swatch">
+                                    <div class="emotion-color" style="background-color: #2563EB;"></div>
+                                    <span class="emotion-name">Sad</span>
+                                </div>
+                                <div class="emotion-swatch">
+                                    <div class="emotion-color" style="background-color: #A855F7;"></div>
+                                    <span class="emotion-name">Entertained</span>
+                                </div>
+                                <div class="emotion-swatch">
+                                    <div class="emotion-color" style="background-color: #9aa5b4;"></div>
+                                    <span class="emotion-name">Neutral</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="legend-item legend-fantasy-item">
+                            <div class="legend-description">
+                                <span class="legend-label">Fantasy Players</span>
+                            </div>
+                            <svg width="40" height="40" viewBox="0 0 50 50" class="legend-icon">
+                                <circle cx="25" cy="17" r="5" fill="#f5f0e8"/>
+                                <rect x="20.5" y="22" width="9" height="13" fill="#f5f0e8" rx="2"/>
+                                <line x1="22" y1="35" x2="21" y2="43" stroke="#f5f0e8" stroke-width="2.5"/>
+                                <line x1="28" y1="35" x2="29" y2="43" stroke="#f5f0e8" stroke-width="2.5"/>
+                            </svg>
+                        </div>
+                    </div>
+                    </section>
+                </div><!-- end #main-layout -->
+            </div><!-- end .content-shell -->
+        </section>
+
+        <section id="data-analysis" class="page-section">
+            <div class="content-shell">
+                <h2 class="page-section-title scroll-reveal">2) DATA ANALYSIS</h2>
+                <div id="analysis-layout" class="scroll-reveal">
+                    <h2 class="section-title">AGGREGATED DATA ANALYSIS</h2>
+                    <p class="analysis-subtitle">Summary of the whole diary across all matches.</p>
+
+                    <div class="analysis-cards analysis-kpi-grid">
+                        <article class="analysis-card kpi-card">
+                            <div class="kpi-icon">⚽</div>
+                            <p id="metric-total-matches" class="kpi-value">0</p>
+                            <h3 class="kpi-label">Total Matches</h3>
+                        </article>
+                        <article class="analysis-card kpi-card">
+                            <div class="kpi-icon">📊</div>
+                            <p id="metric-avg-engagement" class="kpi-value">0</p>
+                            <h3 class="kpi-label">Avg Engagement</h3>
+                        </article>
+                        <article class="analysis-card kpi-card">
+                            <div class="kpi-icon">🥅</div>
+                            <p id="metric-total-goals" class="kpi-value">0</p>
+                            <h3 class="kpi-label">Total Goals</h3>
+                        </article>
+                        <article class="analysis-card kpi-card">
+                            <div class="kpi-icon">🎭</div>
+                            <p id="metric-top-emotion" class="kpi-value">-</p>
+                            <h3 class="kpi-label">Top Emotion</h3>
+                        </article>
+                        <article class="analysis-card kpi-card">
+                            <div class="kpi-icon">🧑‍💼</div>
+                            <p id="metric-avg-fantasy" class="kpi-value">0</p>
+                            <h3 class="kpi-label">Avg Fantasy / Game</h3>
+                        </article>
+                    </div>
+
+                    <div class="analysis-breakdown-grid">
+                        <!-- Row 1: What I felt -->
+                        <article class="analysis-card analysis-card-wide">
+                            <h3>Emotion Distribution</h3>
+                            <svg id="emotion-breakdown-svg" viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg" aria-label="Horizontal bar chart of emotion distribution"></svg>
+                        </article>
+                        <article class="analysis-card analysis-card-wide">
+                            <h3>Average Engagement by Emotion</h3>
+                            <svg id="engagement-by-emotion-svg" viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg" aria-label="Bar chart of average engagement by emotion"></svg>
+                        </article>
+                        <!-- Row 2: What drove my engagement -->
+                        <article class="analysis-card analysis-card-wide">
+                            <h3>Engagement Level vs Goals Scored</h3>
+                            <svg id="analysis-scatter-svg" viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg" aria-label="Scatterplot of engagement versus total goals per match"></svg>
+                        </article>
+                        <article class="analysis-card analysis-card-wide">
+                            <h3>Engagement by Fantasy Players</h3>
+                            <svg id="engagement-by-fantasy-svg" viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg" aria-label="Scatterplot of engagement versus fantasy players in match"></svg>
+                        </article>
+                        <!-- Row 3: The journey -->
+                        <article class="analysis-card analysis-card-wide">
+                            <h3>Engagement by Match Outcome</h3>
+                            <svg id="match-outcome-svg" viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg" aria-label="Bar chart of average engagement by match outcome"></svg>
+                        </article>
+                        <article class="analysis-card analysis-card-wide">
+                            <h3>My Engagement Journey</h3>
+                            <svg id="engagement-journey-svg" viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg" aria-label="Timeline of engagement across all matches colored by emotion"></svg>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="team-statistics" class="page-section">
+            <div class="content-shell">
+                <h2 class="page-section-title scroll-reveal">3) TEAM STATISTICS</h2>
+                <div id="team-layout" class="scroll-reveal">
+                    <h2 class="section-title">SPECIFIC TEAM STATISTICS</h2>
+                    <p class="analysis-subtitle">Select a team to view focused indicators across the recorded matches. This feature is only available for teams with more than 1 match recorded.</p>
+
+                    <div class="team-selector-wrap">
+                        <label for="team-select">Select Team</label>
+                        <div class="team-selector-row">
+                            <select id="team-select" class="dropdown-select" aria-label="Select team for statistics"></select>
+                            <div id="team-selected-badge" class="team-selected-badge" aria-live="polite">
+                                <div id="team-selected-badge-media" class="team-selected-badge-media">
+                                    <img id="team-selected-badge-image" class="team-selected-badge-image" alt="Selected team badge" hidden>
+                                    <span id="team-selected-badge-fallback" class="team-selected-badge-fallback" hidden>TM</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="analysis-cards team-metrics-grid">
+                        <article class="analysis-card">
+                            <h3>Matches Watched</h3>
+                            <p id="team-matches-count">0</p>
+                        </article>
+                        <article class="analysis-card">
+                            <h3>Avg Engagement</h3>
+                            <p id="team-avg-engagement">0</p>
+                        </article>
+                        <article class="analysis-card">
+                            <h3>Goals For / Against</h3>
+                            <p id="team-goals-for-against">0 / 0</p>
+                        </article>
+                        <article class="analysis-card">
+                            <h3>Record (W-D-L)</h3>
+                            <p id="team-record">0-0-0</p>
+                        </article>
+                    </div>
+
+                    <div class="analysis-breakdown-grid team-charts-grid">
+                        <article class="analysis-card analysis-card-wide">
+                            <h3>Engagement by Team Match</h3>
+                            <svg id="team-engagement-svg" viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg" aria-label="Line chart of engagement across selected team matches"></svg>
+                        </article>
+                        <article class="analysis-card analysis-card-wide">
+                            <h3>Emotion Distribution (Selected Team)</h3>
+                            <svg id="team-emotion-svg" viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg" aria-label="Emotion distribution for selected team"></svg>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="site-footer">
+        <div class="footer-author">
+            <span class="footer-name">Michele Turco</span>
+            <span class="footer-sep">·</span>
+            <span class="footer-class">Data Visualization — Data Humanism 2025/2026</span>
+        </div>
+
+        <div id="export-controls">
+            <button id="export-all-plots" class="export-button" type="button">Download All Plots</button>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
