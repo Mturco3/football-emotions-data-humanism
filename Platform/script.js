@@ -45,15 +45,74 @@ const badgeMap = {
   "Genoa": "genoa.png", "Juventus": "juventus.png",
   "Galatasaray": "galatasaray.png", "Bodo Glimt": "bodo_glimt.png",
   "Milan": "milan.png", "Parma": "parma.png", "Lecce": "lecce.png",
-  "Cagliari": "cagliari.png", "Pisa": "pisa.png"
+    "Cagliari": "cagliari.png", "Pisa": "pisa.png", "Fiorentina": "fiorentina.png",
+    "Napoli": "napoli.png"
 };
 
 // Scale multiplier per team to compensate for extra padding in source images (1 = default)
 // All images are now normalised to 512x512 with uniform padding, so no overrides needed.
-const badgeScale = {};
+const badgeScale = {
+    "Fiorentina": 0.88
+};
 
 let currentMatchId = null;
-let hasShownFileProtocolExportWarning = false;
+
+function normalizeTeamName(teamName) {
+    return String(teamName || '').trim().replace(/\s+/g, ' ');
+}
+
+function slugifyTeamName(teamName) {
+    return normalizeTeamName(teamName)
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+}
+
+function resolveBadgeFile(teamName) {
+    const normalizedTeamName = normalizeTeamName(teamName);
+    if (!normalizedTeamName) {
+        return null;
+    }
+
+    if (badgeMap[normalizedTeamName]) {
+        return badgeMap[normalizedTeamName];
+    }
+
+    const keyToFile = Object.entries(badgeMap).reduce((accumulator, [key, file]) => {
+        accumulator[normalizeTeamName(key).toLowerCase()] = file;
+        return accumulator;
+    }, {});
+
+    const byLowercaseKey = keyToFile[normalizedTeamName.toLowerCase()];
+    if (byLowercaseKey) {
+        return byLowercaseKey;
+    }
+
+    const slug = slugifyTeamName(normalizedTeamName);
+    const knownFiles = new Set(Object.values(badgeMap));
+    const fallbackCandidates = [
+        `${slug}.png`,
+        `${slug.replace(/_/g, '')}.png`
+    ];
+
+    const fallback = fallbackCandidates.find(candidate => knownFiles.has(candidate));
+    return fallback || null;
+}
+
+function getBadgeAssetPath(badgeFile) {
+    if (!badgeFile) {
+        return null;
+    }
+
+    return `images/${badgeFile}`;
+}
+
+function getBadgeScale(teamName) {
+    const normalizedTeamName = normalizeTeamName(teamName);
+    return badgeScale[normalizedTeamName] || 1;
+}
 
 // Helper function to get match label (without date)
 function matchLabel(match) {
@@ -65,11 +124,10 @@ function isFileProtocolContext() {
 }
 
 function maybeWarnFileProtocolExportLimitations() {
-    if (!isFileProtocolContext() || hasShownFileProtocolExportWarning) {
+    if (!isFileProtocolContext()) {
         return;
     }
 
-    hasShownFileProtocolExportWarning = true;
     alert('You are running the page with file://. Browser security blocks local badge images from being embedded into exported PNGs. Open the page from http://localhost to export badges correctly.');
 }
 
@@ -80,7 +138,6 @@ document.addEventListener('DOMContentLoaded', () => {
     setupMatchSelector();
     displayAverageInvolvement();
     createScatterplot();
-    renderAggregatedAnalysis();
     initializeTeamStatisticsSection();
     initializeHeaderAndSectionBehavior();
     initializeExportControls();
@@ -356,15 +413,11 @@ function displayAverageInvolvement() {
         }
     }
     
-    console.log('Emotion counts:', emotionCounts);
-    console.log('Most frequent emotion:', mostFrequentEmotion);
-    
     // Apply most frequent emotion to the field
     const overlay = document.getElementById('emotionOverlay');
     if (overlay && mostFrequentEmotion) {
         overlay.style.fill = emotionTints[mostFrequentEmotion];
         overlay.style.opacity = "1";
-        console.log('Applied emotion:', mostFrequentEmotion, 'with fill:', emotionTints[mostFrequentEmotion]);
     }
 
     applyDynamicBackgroundAccentFromEmotion(mostFrequentEmotion);
@@ -779,7 +832,8 @@ function updateSingleBadge(badgeId, teamName, x, y) {
     circle.setAttribute('stroke', '#f5f0e8');
     circle.setAttribute('stroke-width', 2);
 
-    const initials = getTeamInitials(teamName);
+    const normalizedTeamName = normalizeTeamName(teamName);
+    const initials = getTeamInitials(normalizedTeamName);
     const text = document.createElementNS(ns, 'text');
     text.setAttribute('x', x);
     text.setAttribute('y', y + 8);
@@ -794,17 +848,17 @@ function updateSingleBadge(badgeId, teamName, x, y) {
 
     // Badge image — all source files are normalised to 512x512 with uniform
     // padding, so every logo renders at exactly the same visual size.
-    const badgeFile = badgeMap[teamName];
+    const badgeFile = resolveBadgeFile(normalizedTeamName);
     if (badgeFile) {
-        const imgSize = RADIUS * 2;
+        const imgSize = RADIUS * 2 * getBadgeScale(normalizedTeamName);
+        const badgePath = getBadgeAssetPath(badgeFile);
         const image = document.createElementNS(ns, 'image');
         image.setAttribute('x', x - imgSize / 2);
         image.setAttribute('y', y - imgSize / 2);
         image.setAttribute('width', imgSize);
         image.setAttribute('height', imgSize);
-        image.setAttribute('href', `images/${badgeFile}`);
-        image.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', `images/${badgeFile}`);
-        image.setAttribute('crossorigin', 'anonymous');
+        image.setAttribute('href', badgePath);
+        image.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', badgePath);
         image.setAttribute('opacity', 0);
         image.setAttribute('filter', 'url(#badge-shadow)');
         image.setAttribute('preserveAspectRatio', 'xMidYMid meet');
@@ -816,7 +870,7 @@ function updateSingleBadge(badgeId, teamName, x, y) {
         });
 
         image.addEventListener('error', () => {
-            console.log(`Badge not found: ${badgeFile}`);
+            console.log(`Badge not found for team \"${normalizedTeamName}\": ${badgePath}`);
         });
 
         badgeGroup.appendChild(image);
@@ -831,9 +885,14 @@ function updateSingleBadge(badgeId, teamName, x, y) {
 }
 
 function getTeamInitials(teamName) {
-    const words = teamName.split(' ');
+    const normalizedTeamName = normalizeTeamName(teamName);
+    if (!normalizedTeamName) {
+        return 'TM';
+    }
+
+    const words = normalizedTeamName.split(' ');
     if (words.length === 1) {
-        return teamName.substring(0, 2).toUpperCase();
+        return normalizedTeamName.substring(0, 2).toUpperCase();
     }
     return words.map(w => w[0]).join('').toUpperCase().substring(0, 3);
 }
@@ -846,12 +905,12 @@ function updateSelectedTeamBadge(teamName) {
         return;
     }
 
-    const normalizedTeamName = String(teamName || '').trim();
+    const normalizedTeamName = normalizeTeamName(teamName);
 
     const fallbackLabel = normalizedTeamName ? getTeamInitials(normalizedTeamName) : 'TM';
     badgeFallback.textContent = fallbackLabel;
 
-    const badgeFile = normalizedTeamName ? badgeMap[normalizedTeamName] : null;
+    const badgeFile = resolveBadgeFile(normalizedTeamName);
     if (!badgeFile) {
         badgeImage.hidden = true;
         badgeImage.removeAttribute('src');
@@ -860,9 +919,12 @@ function updateSelectedTeamBadge(teamName) {
         return;
     }
 
-    const imagePath = `images/${badgeFile}`;
+    const imagePath = getBadgeAssetPath(badgeFile);
+    const badgeScaleFactor = getBadgeScale(normalizedTeamName);
     badgeImage.hidden = true;
     badgeFallback.hidden = false;
+    badgeImage.style.width = `${Math.round(badgeScaleFactor * 100)}%`;
+    badgeImage.style.height = `${Math.round(badgeScaleFactor * 100)}%`;
 
     badgeImage.onload = () => {
         if (badgeImage.getAttribute('data-src') !== imagePath) {
@@ -990,12 +1052,11 @@ function initializeHeaderAndSectionBehavior() {
 
     const renderSectionCharts = () => {
         renderAggregatedAnalysis();
-        const select = document.getElementById('team-select');
-        if (select && !select.disabled) {
-            const selectedTeam = select.value || select.options[0]?.value;
-            if (selectedTeam) {
-                updateTeamStatistics(selectedTeam);
-            }
+        const picker = document.getElementById('team-badge-picker');
+        const defaultTeam = picker && picker.dataset.defaultTeam;
+        if (defaultTeam) {
+            selectTeamBadge(defaultTeam);
+            updateTeamStatistics(defaultTeam);
         }
     };
 
@@ -1026,6 +1087,13 @@ function initializeHeaderAndSectionBehavior() {
 
                 if (entry.target.id === 'data-analysis') {
                     renderAggregatedAnalysis();
+                } else if (entry.target.id === 'team-statistics') {
+                    const picker = document.getElementById('team-badge-picker');
+                    const defaultTeam = picker && picker.dataset.defaultTeam;
+                    if (defaultTeam) {
+                        selectTeamBadge(defaultTeam);
+                        updateTeamStatistics(defaultTeam);
+                    }
                 }
 
                 observer.unobserve(entry.target);
@@ -1036,6 +1104,9 @@ function initializeHeaderAndSectionBehavior() {
 
         if (analysisSection) {
             chartSectionObserver.observe(analysisSection);
+        }
+        if (teamSection) {
+            chartSectionObserver.observe(teamSection);
         }
     } else {
         revealAll();
@@ -1085,11 +1156,9 @@ function renderAggregatedAnalysis() {
     `;
 
     renderEmotionBreakdown(emotionCounts, totalMatches);
-    renderMatchOutcomeChart();
     renderEngagementVsGoalsScatter();
     renderEngagementByEmotionChart();
     renderEngagementByFantasyChart();
-    renderEngagementJourneyChart();
 }
 
 function renderEmotionBreakdown(emotionCounts, totalMatches) {
@@ -1547,9 +1616,9 @@ function renderEngagementByEmotionChart() {
         bar.setAttribute('width', actualBarWidth);
         bar.setAttribute('height', Math.max(1, heightValue));
         bar.setAttribute('rx', '3');
-        bar.setAttribute('fill', 'rgba(186,152,80,0.18)');
-        bar.setAttribute('stroke', 'rgba(186,152,80,0.45)');
-        bar.setAttribute('stroke-width', '1');
+        bar.setAttribute('fill', emotionColors[item.emotion] || 'rgba(186,152,80,0.65)');
+        bar.setAttribute('stroke', 'none');
+        bar.setAttribute('opacity', '0.78');
         addChartEnterClass(bar, 'chart-bar-enter', 170 + index * 85);
 
         const title = document.createElementNS(ns, 'title');
@@ -1709,161 +1778,80 @@ function renderEngagementByFantasyChart() {
     });
 }
 
-function renderEngagementJourneyChart() {
-    const svg = document.getElementById('engagement-journey-svg');
-    if (!svg) return;
-    const ns = 'http://www.w3.org/2000/svg';
-    svg.innerHTML = '';
-
-    const width = 560, height = 280;
-    const margin = { top: 30, right: 26, bottom: 50, left: 50 };
-    const chartWidth = width - margin.left - margin.right;
-    const chartHeight = height - margin.top - margin.bottom;
-
-    const sorted = [...matches].sort((a, b) => parseMatchDate(a.date) - parseMatchDate(b.date));
-    const n = sorted.length;
-    const xScale = (i) => margin.left + (n <= 1 ? chartWidth / 2 : (i / (n - 1)) * chartWidth);
-    const yScale = (e) => margin.top + chartHeight - (e / 10) * chartHeight;
-
-    // axes
-    const yAxis = document.createElementNS(ns, 'line');
-    yAxis.setAttribute('x1', margin.left); yAxis.setAttribute('y1', margin.top);
-    yAxis.setAttribute('x2', margin.left); yAxis.setAttribute('y2', margin.top + chartHeight);
-    yAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)'); yAxis.setAttribute('stroke-width', '1.2');
-    addChartEnterClass(yAxis, 'chart-grid-enter', 0); svg.appendChild(yAxis);
-
-    const xAxis = document.createElementNS(ns, 'line');
-    xAxis.setAttribute('x1', margin.left); xAxis.setAttribute('y1', margin.top + chartHeight);
-    xAxis.setAttribute('x2', margin.left + chartWidth); xAxis.setAttribute('y2', margin.top + chartHeight);
-    xAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)'); xAxis.setAttribute('stroke-width', '1.2');
-    addChartEnterClass(xAxis, 'chart-grid-enter', 40); svg.appendChild(xAxis);
-
-    // y grid & labels
-    [0, 2, 4, 6, 8, 10].forEach((tick, ti) => {
-        const y = yScale(tick);
-        const grid = document.createElementNS(ns, 'line');
-        grid.setAttribute('x1', margin.left); grid.setAttribute('y1', y);
-        grid.setAttribute('x2', margin.left + chartWidth); grid.setAttribute('y2', y);
-        grid.setAttribute('stroke', 'rgba(245,240,232,0.1)'); grid.setAttribute('stroke-width', '1');
-        addChartEnterClass(grid, 'chart-grid-enter', 60 + ti * 18); svg.appendChild(grid);
-        const lbl = document.createElementNS(ns, 'text');
-        lbl.setAttribute('x', margin.left - 8); lbl.setAttribute('y', y + 4);
-        lbl.setAttribute('text-anchor', 'end'); lbl.setAttribute('font-family', 'DM Sans');
-        lbl.setAttribute('font-size', '10'); lbl.setAttribute('fill', 'rgba(245,240,232,0.72)');
-        lbl.textContent = tick;
-        addChartEnterClass(lbl, 'chart-text-enter', 100 + ti * 22); svg.appendChild(lbl);
-    });
-
-    // area fill under the line
-    const areaPoints = [
-        `${xScale(0)},${margin.top + chartHeight}`,
-        ...sorted.map((m, i) => `${xScale(i)},${yScale(m.involvement)}`),
-        `${xScale(n - 1)},${margin.top + chartHeight}`
-    ];
-    const area = document.createElementNS(ns, 'polygon');
-    area.setAttribute('points', areaPoints.join(' '));
-    area.setAttribute('fill', 'rgba(186,152,80,0.10)');
-    addChartEnterClass(area, 'chart-bar-enter', 80); svg.appendChild(area);
-
-    // connecting line
-    const linePoints = sorted.map((m, i) => `${xScale(i)},${yScale(m.involvement)}`);
-    const line = document.createElementNS(ns, 'polyline');
-    line.setAttribute('points', linePoints.join(' '));
-    line.setAttribute('fill', 'none');
-    line.setAttribute('stroke', '#ba9850');
-    line.setAttribute('stroke-width', '2');
-    line.setAttribute('stroke-linejoin', 'round');
-    line.setAttribute('stroke-linecap', 'round');
-    svg.appendChild(line);
-    addChartEnterClass(line, 'chart-line-enter', 60);
-
-    // dots colored by emotion + x-axis date labels
-    sorted.forEach((match, i) => {
-        const cx = xScale(i);
-        const cy = yScale(match.involvement);
-
-        const dot = document.createElementNS(ns, 'circle');
-        dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); dot.setAttribute('r', '5');
-        dot.setAttribute('fill', emotionColors[match.emotion] || '#ba9850');
-        dot.setAttribute('stroke', '#eef2eb'); dot.setAttribute('stroke-width', '1.5');
-        dot.classList.add('analysis-chart-dot');
-        addChartEnterClass(dot, 'chart-dot-enter', 160 + i * 50);
-        const title = document.createElementNS(ns, 'title');
-        title.textContent = `${match.home} vs ${match.away}\n${match.date}\nEngagement: ${match.involvement}\nEmotion: ${match.emotion}`;
-        dot.appendChild(title); svg.appendChild(dot);
-
-        // date label on x-axis (dd/mm)
-        const parts = match.date.split('/');
-        const dateLbl = document.createElementNS(ns, 'text');
-        dateLbl.setAttribute('x', cx); dateLbl.setAttribute('y', margin.top + chartHeight + 14);
-        dateLbl.setAttribute('text-anchor', 'middle'); dateLbl.setAttribute('font-family', 'DM Sans');
-        dateLbl.setAttribute('font-size', '8'); dateLbl.setAttribute('fill', 'rgba(245,240,232,0.55)');
-        dateLbl.textContent = `${parts[0]}/${parts[1]}`;
-        addChartEnterClass(dateLbl, 'chart-text-enter', 200 + i * 40); svg.appendChild(dateLbl);
-    });
-
-    // y title
-    const yTitleEl = document.createElementNS(ns, 'text');
-    yTitleEl.setAttribute('x', 13);
-    yTitleEl.setAttribute('y', margin.top + chartHeight / 2);
-    yTitleEl.setAttribute('text-anchor', 'middle');
-    yTitleEl.setAttribute('font-family', 'Bebas Neue');
-    yTitleEl.setAttribute('font-size', '11');
-    yTitleEl.setAttribute('letter-spacing', '0.08em');
-    yTitleEl.setAttribute('fill', 'rgba(245,240,232,0.82)');
-    yTitleEl.setAttribute('transform', `rotate(-90, 13, ${margin.top + chartHeight / 2})`);
-    yTitleEl.textContent = 'ENGAGEMENT';
-    svg.appendChild(yTitleEl);
-
-    // x title
-    const xTitleEl = document.createElementNS(ns, 'text');
-    xTitleEl.setAttribute('x', margin.left + chartWidth / 2);
-    xTitleEl.setAttribute('y', height - 6);
-    xTitleEl.setAttribute('text-anchor', 'middle');
-    xTitleEl.setAttribute('font-family', 'Bebas Neue');
-    xTitleEl.setAttribute('font-size', '11');
-    xTitleEl.setAttribute('letter-spacing', '0.08em');
-    xTitleEl.setAttribute('fill', 'rgba(245,240,232,0.82)');
-    xTitleEl.textContent = 'MATCH DATE';
-    svg.appendChild(xTitleEl);
-}
 
 function initializeTeamStatisticsSection() {
-    const select = document.getElementById('team-select');
-    if (!select) {
+    const picker = document.getElementById('team-badge-picker');
+    if (!picker) {
         return;
     }
 
     const teams = collectTeams();
-    select.innerHTML = '';
+    picker.innerHTML = '';
 
     if (!teams.length) {
-        const option = document.createElement('option');
-        option.value = '';
-        option.textContent = 'No teams with at least 2 matches';
-        select.appendChild(option);
-        select.disabled = true;
-        updateSelectedTeamBadge('');
+        const msg = document.createElement('p');
+        msg.className = 'analysis-subtitle';
+        msg.textContent = 'No teams with at least 2 matches recorded.';
+        picker.appendChild(msg);
         return;
     }
 
-    select.disabled = false;
-
     teams.forEach(team => {
-        const option = document.createElement('option');
-        option.value = team;
-        option.textContent = team;
-        select.appendChild(option);
-    });
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'team-badge-btn';
+        btn.dataset.team = team;
+        btn.setAttribute('aria-label', `View statistics for ${team}`);
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', 'false');
 
-    select.addEventListener('change', () => {
-        updateTeamStatistics(select.value);
+        const media = document.createElement('div');
+        media.className = 'team-badge-btn-media';
+
+        const badgeFile = resolveBadgeFile(team);
+        if (badgeFile) {
+            const img = document.createElement('img');
+            img.src = getBadgeAssetPath(badgeFile);
+            img.alt = team;
+            img.className = 'team-badge-btn-img';
+            const badgeScaleFactor = getBadgeScale(team);
+            img.style.width = `${Math.round(badgeScaleFactor * 100)}%`;
+            img.style.height = `${Math.round(badgeScaleFactor * 100)}%`;
+            media.appendChild(img);
+        } else {
+            const fallback = document.createElement('span');
+            fallback.className = 'team-badge-btn-fallback';
+            fallback.textContent = getTeamInitials(team);
+            media.appendChild(fallback);
+        }
+
+        btn.appendChild(media);
+
+        const label = document.createElement('span');
+        label.className = 'team-badge-btn-label';
+        label.textContent = team;
+        btn.appendChild(label);
+
+        btn.addEventListener('click', () => {
+            selectTeamBadge(team);
+            updateTeamStatistics(team);
+        });
+
+        picker.appendChild(btn);
     });
 
     if (teams.length > 0) {
-        select.value = teams[0];
-        updateTeamStatistics(teams[0]);
+        picker.dataset.defaultTeam = teams[0];
     }
+}
+
+function selectTeamBadge(teamName) {
+    const btns = document.querySelectorAll('.team-badge-btn');
+    btns.forEach(btn => {
+        const isSelected = btn.dataset.team === teamName;
+        btn.classList.toggle('is-selected', isSelected);
+        btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+    });
 }
 
 function collectTeams() {
@@ -1881,7 +1869,6 @@ function collectTeams() {
 
 function updateTeamStatistics(teamName) {
     const teamMatches = matches.filter(match => match.home === teamName || match.away === teamName);
-    updateSelectedTeamBadge(teamName);
 
     const countElement = document.getElementById('team-matches-count');
     const avgElement = document.getElementById('team-avg-engagement');
@@ -1944,9 +1931,10 @@ function renderTeamEngagementChart(teamMatches, teamName) {
         return;
     }
 
+    const xPad = 28;
     const xScale = (index) => {
         if (sorted.length === 1) return margin.left + chartWidth / 2;
-        return margin.left + (index / (sorted.length - 1)) * chartWidth;
+        return margin.left + xPad + (index / (sorted.length - 1)) * (chartWidth - 2 * xPad);
     };
     const yScale = (value) => margin.top + chartHeight - (value / 10) * chartHeight;
 
@@ -2013,6 +2001,10 @@ function renderTeamEngagementChart(teamMatches, teamName) {
     path.setAttribute('stroke', '#ba9850');
     path.setAttribute('stroke-width', '2.2');
     svg.appendChild(path);
+    const lineLen = path.getTotalLength ? Math.ceil(path.getTotalLength()) : 1200;
+    path.setAttribute('stroke-dasharray', lineLen);
+    path.setAttribute('stroke-dashoffset', lineLen);
+    path.style.setProperty('--line-length', lineLen);
     addChartEnterClass(path, 'chart-line-enter', 60);
 
     sorted.forEach((match, index) => {
@@ -2171,9 +2163,6 @@ function renderTeamEmotionChart(teamMatches) {
     });
 }
 
-function getTotalGoals(match) {
-    return match.goalsHome + match.goalsAway;
-}
 
 function applyDynamicBackgroundAccentFromEmotion(emotion) {
     const baseColor = emotionColors[emotion] || '#ba9850';
@@ -2200,26 +2189,23 @@ function hexToRgba(hex, alpha) {
 
 // === SECTION: EXPORT CHARTS ===
 
+const EXPORT_SCALE_CANDIDATES = [4, 3, 2];
+const TEAM_CARD_FALLBACK_SCALE_CANDIDATES = [3, 2, 1.5, 1];
+const EXPORTABLE_SVG_IDS = [
+    'scatterplot-svg',
+    'pitch-svg',
+    'emotion-breakdown-svg',
+    'analysis-scatter-svg',
+    'engagement-by-emotion-svg',
+    'engagement-by-fantasy-svg'
+];
+
 function initializeExportControls() {
     const exportAllPlotsButton = document.getElementById('export-all-plots');
-    const exportPngButton = document.getElementById('export-all-png');
-    const exportSvgButton = document.getElementById('export-all-svg');
 
     if (exportAllPlotsButton) {
         exportAllPlotsButton.addEventListener('click', async () => {
             await exportAllPlotsWithPicker(exportAllPlotsButton);
-        });
-    }
-
-    if (exportPngButton) {
-        exportPngButton.addEventListener('click', async () => {
-            await exportAllCharts('png', exportPngButton);
-        });
-    }
-
-    if (exportSvgButton) {
-        exportSvgButton.addEventListener('click', async () => {
-            await exportAllCharts('svg', exportSvgButton);
         });
     }
 }
@@ -2305,13 +2291,13 @@ async function requestDirectoryHandleForExport() {
 async function ensureExportContextReady() {
     renderAggregatedAnalysis();
 
-    const teamSelect = document.getElementById('team-select');
-    if (teamSelect && !teamSelect.disabled) {
-        const selectedTeam = teamSelect.value || teamSelect.options[0]?.value;
-        if (selectedTeam) {
-            teamSelect.value = selectedTeam;
-            updateTeamStatistics(selectedTeam);
-        }
+    const selectedBadgeBtn = document.querySelector('.team-badge-btn.is-selected');
+    const firstBadgeBtn = document.querySelector('.team-badge-btn');
+    const activeBtn = selectedBadgeBtn || firstBadgeBtn;
+    const selectedTeam = activeBtn && activeBtn.dataset.team;
+    if (selectedTeam) {
+        if (!selectedBadgeBtn) selectTeamBadge(selectedTeam);
+        updateTeamStatistics(selectedTeam);
     }
 
     const matchSelect = document.getElementById('match-select');
@@ -2357,14 +2343,6 @@ async function collectAllExportAssets() {
 function getSectionCardTargetsForExport() {
     return [
         {
-            elementId: 'left-block',
-            fileName: 'section1_scatterplot_card.png'
-        },
-        {
-            elementId: 'right-wrapper',
-            fileName: 'section1_match_insights_card.png'
-        },
-        {
             elementId: 'legend-section',
             fileName: 'section1_legend_card.png'
         },
@@ -2376,9 +2354,9 @@ function getSectionCardTargetsForExport() {
 }
 
 function getSelectedTeamLabelForFileName() {
-    const teamSelect = document.getElementById('team-select');
-    const teamLabel = teamSelect && teamSelect.value
-        ? teamSelect.value
+    const selectedBadge = document.querySelector('.team-badge-btn.is-selected');
+    const teamLabel = selectedBadge && selectedBadge.dataset.team
+        ? selectedBadge.dataset.team
         : 'selected_team';
 
     return slugifyFilePart(teamLabel);
@@ -2407,7 +2385,19 @@ async function captureCardAsAsset(target) {
     await waitForElementImagesLoaded(element);
 
     await waitForExportTick(120);
-    const blob = await captureElementAsPngBlob(element);
+    let blob = null;
+
+    try {
+        blob = await captureElementAsPngBlob(element);
+    } catch (error) {
+        if (target.elementId !== 'team-layout') {
+            throw error;
+        }
+
+        console.warn('Primary capture failed for section 3 card. Retrying with direct capture fallback.', error);
+        blob = await captureElementDirectAsPngBlob(element);
+    }
+
     return {
         fileName: target.fileName,
         blob
@@ -2419,9 +2409,36 @@ async function captureElementAsPngBlob(element) {
         throw new Error('html2canvas is not available.');
     }
 
+    // Pre-convert SVG charts from the live DOM to PNG data URLs so html2canvas
+    // receives raster images instead of SVG-in-img, which it cannot render reliably.
+    const svgPngMap = new Map();
+    for (const svgNode of element.querySelectorAll('svg')) {
+        if (!svgNode.id || svgNode.querySelectorAll('image').length > 0) continue;
+        try {
+            const pngBlob = await svgElementToPngBlob(svgNode);
+            svgPngMap.set(svgNode.id, await blobToDataUrl(pngBlob));
+        } catch (e) {
+            console.warn('Could not pre-convert SVG chart to PNG for card export:', svgNode.id, e);
+        }
+    }
+
     const { host, clone } = createOffscreenCaptureClone(element);
 
     try {
+        // Swap each SVG in the clone with its pre-rendered PNG image.
+        for (const [svgId, pngDataUrl] of svgPngMap) {
+            const clonedSvg = clone.querySelector(`#${svgId}`);
+            if (clonedSvg && clonedSvg.parentNode) {
+                const img = document.createElement('img');
+                img.src = pngDataUrl;
+                img.style.display = 'block';
+                img.style.width = '100%';
+                img.style.height = 'auto';
+                await new Promise(resolve => { img.onload = img.onerror = () => resolve(); });
+                clonedSvg.parentNode.replaceChild(img, clonedSvg);
+            }
+        }
+
         await prepareCloneForSafeCanvasExport(clone);
         await waitForElementImagesLoaded(clone);
         await waitForExportTick(70);
@@ -2440,6 +2457,39 @@ async function captureElementAsPngBlob(element) {
     } finally {
         host.remove();
     }
+}
+
+async function captureElementDirectAsPngBlob(element) {
+    if (typeof window.html2canvas !== 'function') {
+        throw new Error('html2canvas is not available.');
+    }
+
+    await waitForElementImagesLoaded(element);
+
+    let lastError = null;
+    for (const scale of TEAM_CARD_FALLBACK_SCALE_CANDIDATES) {
+        try {
+            const canvas = await window.html2canvas(element, {
+                backgroundColor: null,
+                scale,
+                useCORS: true,
+                allowTaint: false,
+                logging: false
+            });
+
+            const context = canvas.getContext('2d');
+            if (context) {
+                context.imageSmoothingEnabled = true;
+                context.imageSmoothingQuality = 'high';
+            }
+
+            return await canvasToPngBlob(canvas, 'Unable to generate PNG image data for section 3 card export.');
+        } catch (error) {
+            lastError = error;
+        }
+    }
+
+    throw lastError || new Error('Unable to render section 3 card as PNG.');
 }
 
 function createOffscreenCaptureClone(element) {
@@ -2464,7 +2514,47 @@ function createOffscreenCaptureClone(element) {
     return { host, clone };
 }
 
+async function inlineSvgChartsAsImages(cloneRoot) {
+    const svgNodes = Array.from(cloneRoot.querySelectorAll('svg'));
+    for (const svgNode of svgNodes) {
+        if (!svgNode.id) continue;
+        if (svgNode.querySelectorAll('image').length > 0) continue;
+        try {
+            svgNode.querySelectorAll('*').forEach(el => {
+                el.style.animation = 'none';
+                el.style.animationDelay = '0ms';
+                el.style.opacity = '1';
+                el.style.transform = 'none';
+                el.style.strokeDashoffset = '0';
+            });
+            const viewBox = svgNode.getAttribute('viewBox');
+            let w = 560, h = 280;
+            if (viewBox) {
+                const parts = viewBox.trim().split(/\s+/).map(Number);
+                if (parts.length === 4) { w = parts[2]; h = parts[3]; }
+            }
+            const serializer = new XMLSerializer();
+            const svgStr = serializer.serializeToString(svgNode);
+            const encoded = btoa(new TextDecoder('latin1').decode(new TextEncoder().encode(svgStr)));
+            const dataUrl = `data:image/svg+xml;base64,${encoded}`;
+            const img = document.createElement('img');
+            img.src = dataUrl;
+            img.setAttribute('width', w);
+            img.setAttribute('height', h);
+            img.style.display = 'block';
+            img.style.width = '100%';
+            img.style.height = 'auto';
+            await new Promise(resolve => { img.onload = img.onerror = () => resolve(); });
+            if (svgNode.parentNode) svgNode.parentNode.replaceChild(img, svgNode);
+        } catch (e) {
+            console.warn('Could not inline SVG chart for export:', svgNode.id, e);
+        }
+    }
+}
+
 async function prepareCloneForSafeCanvasExport(cloneRoot) {
+    await inlineSvgChartsAsImages(cloneRoot);
+
     const svgImageNodes = Array.from(cloneRoot.querySelectorAll('svg image'));
     for (const imageNode of svgImageNodes) {
         const href = getImageNodeHref(imageNode);
@@ -2521,7 +2611,7 @@ function hideImageNodeForCloneCapture(imageNode) {
     imageNode.style.display = 'none';
 
     const fallbackNode = imageNode.parentElement
-        ? imageNode.parentElement.querySelector('.team-selected-badge-fallback')
+        ? imageNode.parentElement.querySelector('.team-badge-btn-fallback')
         : null;
 
     if (fallbackNode) {
@@ -2572,30 +2662,31 @@ function isTaintedCanvasError(error) {
 }
 
 async function renderHtmlElementToPngBlob(element) {
-    const canvas = await window.html2canvas(element, {
-        backgroundColor: null,
-        scale: 2,
-        useCORS: true,
-        allowTaint: false,
-        logging: false
-    });
+    let lastError = null;
 
-    const pngBlob = await new Promise((resolve, reject) => {
+    for (const scale of EXPORT_SCALE_CANDIDATES) {
         try {
-            canvas.toBlob(blob => {
-                if (!blob) {
-                    reject(new Error('Unable to generate PNG image data for card export.'));
-                    return;
-                }
+            const canvas = await window.html2canvas(element, {
+                backgroundColor: null,
+                scale,
+                useCORS: true,
+                allowTaint: false,
+                logging: false
+            });
 
-                resolve(blob);
-            }, 'image/png');
+            const context = canvas.getContext('2d');
+            if (context) {
+                context.imageSmoothingEnabled = true;
+                context.imageSmoothingQuality = 'high';
+            }
+
+            return await canvasToPngBlob(canvas, 'Unable to generate PNG image data for card export.');
         } catch (error) {
-            reject(error);
+            lastError = error;
         }
-    });
+    }
 
-    return pngBlob;
+    throw lastError || new Error('Unable to render card as PNG.');
 }
 
 async function saveAssetsToUserLocation(assets, directoryHandle) {
@@ -2683,20 +2774,7 @@ async function exportAllCharts(format, triggerButton) {
 }
 
 function getExportableSvgElements() {
-    const exportIds = [
-        'scatterplot-svg',
-        'pitch-svg',
-        'emotion-breakdown-svg',
-        'analysis-scatter-svg',
-        'engagement-by-emotion-svg',
-        'engagement-by-fantasy-svg',
-        'match-outcome-svg',
-        'engagement-journey-svg',
-        'team-engagement-svg',
-        'team-emotion-svg'
-    ];
-
-    return exportIds
+    return EXPORTABLE_SVG_IDS
         .map(id => document.getElementById(id))
         .filter(Boolean);
 }
@@ -2708,11 +2786,7 @@ function getExportFileNameBase(svgElement) {
         'emotion-breakdown-svg': '03_emotion_distribution',
         'analysis-scatter-svg': '04_engagement_vs_goals',
         'engagement-by-emotion-svg': '05_avg_engagement_by_emotion',
-        'engagement-by-fantasy-svg': '06_engagement_by_fantasy_players',
-        'match-outcome-svg': '07_engagement_by_match_outcome',
-        'engagement-journey-svg': '08_engagement_journey',
-        'team-engagement-svg': '09_team_engagement_timeline',
-        'team-emotion-svg': '10_team_emotion_distribution'
+        'engagement-by-fantasy-svg': '06_engagement_by_fantasy_players'
     };
 
     if (exportNameMap[svgElement.id]) {
@@ -3024,26 +3098,31 @@ async function svgElementToPngBlob(svgElement) {
         try {
             const image = await loadImageFromUrl(objectUrl);
             const { width, height } = getSvgRenderSize(svgElement);
-            const scale = 2;
+            let lastScaleError = null;
 
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.max(1, Math.round(width * scale));
-            canvas.height = Math.max(1, Math.round(height * scale));
+            for (const scale of EXPORT_SCALE_CANDIDATES) {
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1, Math.round(width * scale));
+                    canvas.height = Math.max(1, Math.round(height * scale));
 
-            const context = canvas.getContext('2d');
-            if (!context) {
-                throw new Error('Canvas context not available for PNG export.');
+                    const context = canvas.getContext('2d');
+                    if (!context) {
+                        throw new Error('Canvas context not available for PNG export.');
+                    }
+
+                    context.imageSmoothingEnabled = true;
+                    context.imageSmoothingQuality = 'high';
+                    context.setTransform(scale, 0, 0, scale, 0, 0);
+                    context.drawImage(image, 0, 0, width, height);
+
+                    return await canvasToPngBlob(canvas, 'Unable to generate PNG image data.');
+                } catch (scaleError) {
+                    lastScaleError = scaleError;
+                }
             }
 
-            context.setTransform(scale, 0, 0, scale, 0, 0);
-            context.drawImage(image, 0, 0, width, height);
-
-            const pngBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-            if (!pngBlob) {
-                throw new Error('Unable to generate PNG image data.');
-            }
-
-            return pngBlob;
+            throw lastScaleError || new Error('Unable to generate PNG image data.');
         } finally {
             URL.revokeObjectURL(objectUrl);
         }
@@ -3064,6 +3143,23 @@ async function downloadSvgAsPng(svgElement) {
     const pngBlob = await svgElementToPngBlob(svgElement);
     const fileName = `${getExportFileNameBase(svgElement)}.png`;
     triggerBlobDownload(pngBlob, fileName);
+}
+
+function canvasToPngBlob(canvas, emptyBlobMessage = 'Unable to generate PNG image data.') {
+    return new Promise((resolve, reject) => {
+        try {
+            canvas.toBlob(blob => {
+                if (!blob) {
+                    reject(new Error(emptyBlobMessage));
+                    return;
+                }
+
+                resolve(blob);
+            }, 'image/png');
+        } catch (error) {
+            reject(error);
+        }
+    });
 }
 
 function triggerBlobDownload(blob, fileName) {

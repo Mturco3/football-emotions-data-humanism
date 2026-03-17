@@ -24,11 +24,10 @@
         <section id="data-visualization" class="page-section">
             <div class="content-shell">
                 <h2 class="page-section-title scroll-reveal">1) DATA VISUALIZATION</h2>
-                <p class="viz-intro scroll-reveal">
-                    This project tracks emotional engagement during football matches and connects real-time match events with attention level, mood, and fantasy-football involvement. Every game is logged as a personal data entry, building an interactive visual diary of the season seen through one fan's eyes — capturing the emotional journey from kick-off to final whistle, match by match.
-                </p>
+                <!-- MAIN LAYOUT CARD -->
+                <div id="main-layout" class="scroll-reveal">
                 <!-- MATCH SELECTOR -->
-                <section id="selector" class="scroll-reveal">
+                <section id="selector">
                     <label for="match-select">SELECT A MATCH</label>
                     <div class="selector-input-wrap">
                         <select id="match-select" class="dropdown-select" aria-label="Select a match">
@@ -37,8 +36,6 @@
                     </div>
                 </section>
 
-                <!-- MAIN LAYOUT: TWO BLOCKS -->
-                <div id="main-layout" class="scroll-reveal">
 
                     <!-- LEFT BLOCK: SCATTERPLOT -->
                     <div id="left-block">
@@ -221,9 +218,6 @@
             <div class="content-shell">
                 <h2 class="page-section-title scroll-reveal">2) DATA ANALYSIS</h2>
                 <div id="analysis-layout" class="scroll-reveal">
-                    <h2 class="section-title">AGGREGATED DATA ANALYSIS</h2>
-                    <p class="analysis-subtitle">Summary of the whole diary across all matches.</p>
-
                     <div class="analysis-cards analysis-kpi-grid">
                         <article class="analysis-card kpi-card">
                             <div class="kpi-icon">⚽</div>
@@ -271,15 +265,6 @@
                             <h3>Engagement by Fantasy Players</h3>
                             <svg id="engagement-by-fantasy-svg" viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg" aria-label="Scatterplot of engagement versus fantasy players in match"></svg>
                         </article>
-                        <!-- Row 3: The journey -->
-                        <article class="analysis-card analysis-card-wide">
-                            <h3>Engagement by Match Outcome</h3>
-                            <svg id="match-outcome-svg" viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg" aria-label="Bar chart of average engagement by match outcome"></svg>
-                        </article>
-                        <article class="analysis-card analysis-card-wide">
-                            <h3>My Engagement Journey</h3>
-                            <svg id="engagement-journey-svg" viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg" aria-label="Timeline of engagement across all matches colored by emotion"></svg>
-                        </article>
                     </div>
                 </div>
             </div>
@@ -289,21 +274,7 @@
             <div class="content-shell">
                 <h2 class="page-section-title scroll-reveal">3) TEAM STATISTICS</h2>
                 <div id="team-layout" class="scroll-reveal">
-                    <h2 class="section-title">SPECIFIC TEAM STATISTICS</h2>
-                    <p class="analysis-subtitle">Select a team to view focused indicators across the recorded matches. This feature is only available for teams with more than 1 match recorded.</p>
-
-                    <div class="team-selector-wrap">
-                        <label for="team-select">Select Team</label>
-                        <div class="team-selector-row">
-                            <select id="team-select" class="dropdown-select" aria-label="Select team for statistics"></select>
-                            <div id="team-selected-badge" class="team-selected-badge" aria-live="polite">
-                                <div id="team-selected-badge-media" class="team-selected-badge-media">
-                                    <img id="team-selected-badge-image" class="team-selected-badge-image" alt="Selected team badge" hidden>
-                                    <span id="team-selected-badge-fallback" class="team-selected-badge-fallback" hidden>TM</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <div id="team-badge-picker" class="team-badge-picker" role="radiogroup" aria-label="Select a team"></div>
 
                     <div class="analysis-cards team-metrics-grid">
                         <article class="analysis-card">
@@ -352,6 +323,6 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-    <script src="script.js"></script>
+    <script src="script.js?v=20260317-export-card-fix-2"></script>
 </body>
 </html>
