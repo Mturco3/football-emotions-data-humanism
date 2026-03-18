@@ -925,6 +925,14 @@ main {
     min-height: 210px;
 }
 
+@media (min-width: 1101px) {
+    .analysis-card-centered {
+        grid-column: 1 / -1;
+        justify-self: center;
+        width: calc(50% - 0.45rem);
+    }
+}
+
 #analysis-scatter-svg,
 #engagement-by-emotion-svg,
 #engagement-by-fantasy-svg,
