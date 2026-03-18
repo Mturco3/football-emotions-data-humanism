@@ -1155,10 +1155,10 @@ function renderAggregatedAnalysis() {
         </span>
     `;
 
-    renderEmotionBreakdown(emotionCounts, totalMatches);
     renderEngagementVsGoalsScatter();
-    renderEngagementByEmotionChart();
     renderEngagementByFantasyChart();
+    renderEngagementByEmotionChart();
+    renderFantasyPlayersPerGoalsChart();
 }
 
 function renderEmotionBreakdown(emotionCounts, totalMatches) {
@@ -1551,6 +1551,12 @@ function renderEngagementByEmotionChart() {
             ? filtered.reduce((sum, match) => sum + match.involvement, 0) / filtered.length
             : 0;
         return { emotion, average: avg };
+    }).sort((left, right) => {
+        if (left.average !== right.average) {
+            return left.average - right.average;
+        }
+
+        return left.emotion.localeCompare(right.emotion);
     });
 
     const maxEngagement = 10;
@@ -1773,6 +1779,147 @@ function renderEngagementByFantasyChart() {
 
         const title = document.createElementNS(ns, 'title');
         title.textContent = `${match.home} vs ${match.away}\nFantasy players: ${f}\nEngagement: ${match.involvement}`;
+        dot.appendChild(title);
+        svg.appendChild(dot);
+    });
+}
+
+function renderFantasyPlayersPerGoalsChart() {
+    const svg = document.getElementById('fantasy-per-goals-svg');
+    if (!svg) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    svg.innerHTML = '';
+
+    const width = 560;
+    const height = 280;
+    const margin = { top: 30, right: 26, bottom: 44, left: 54 };
+    const chartWidth = width - margin.left - margin.right;
+    const chartHeight = height - margin.top - margin.bottom;
+    const maxGoals = Math.max(...matches.map(m => m.goalsHome + m.goalsAway), 1);
+    const maxFantasy = Math.max(...matches.map(m => m.fantacalcioHome + m.fantacalcioAway), 1);
+
+    const xPad = 24;
+    const xScale = (goals) => margin.left + xPad + (goals / maxGoals) * (chartWidth - 2 * xPad);
+    const yScale = (fantasyPlayers) => margin.top + chartHeight - (fantasyPlayers / maxFantasy) * chartHeight;
+
+    const yAxis = document.createElementNS(ns, 'line');
+    yAxis.setAttribute('x1', margin.left);
+    yAxis.setAttribute('y1', margin.top);
+    yAxis.setAttribute('x2', margin.left);
+    yAxis.setAttribute('y2', margin.top + chartHeight);
+    yAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)');
+    yAxis.setAttribute('stroke-width', '1.2');
+    addChartEnterClass(yAxis, 'chart-grid-enter', 0);
+    svg.appendChild(yAxis);
+
+    const xAxis = document.createElementNS(ns, 'line');
+    xAxis.setAttribute('x1', margin.left);
+    xAxis.setAttribute('y1', margin.top + chartHeight);
+    xAxis.setAttribute('x2', margin.left + chartWidth);
+    xAxis.setAttribute('y2', margin.top + chartHeight);
+    xAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)');
+    xAxis.setAttribute('stroke-width', '1.2');
+    addChartEnterClass(xAxis, 'chart-grid-enter', 40);
+    svg.appendChild(xAxis);
+
+    const yTitleEl = document.createElementNS(ns, 'text');
+    yTitleEl.setAttribute('x', 13);
+    yTitleEl.setAttribute('y', margin.top + chartHeight / 2);
+    yTitleEl.setAttribute('text-anchor', 'middle');
+    yTitleEl.setAttribute('font-family', 'Bebas Neue');
+    yTitleEl.setAttribute('font-size', '11');
+    yTitleEl.setAttribute('letter-spacing', '0.08em');
+    yTitleEl.setAttribute('fill', 'rgba(245,240,232,0.82)');
+    yTitleEl.setAttribute('transform', `rotate(-90, 13, ${margin.top + chartHeight / 2})`);
+    yTitleEl.textContent = 'FANTASY PLAYERS';
+    addChartEnterClass(yTitleEl, 'chart-grid-enter', 80);
+    svg.appendChild(yTitleEl);
+
+    for (let tick = 0; tick <= maxFantasy; tick++) {
+        const y = yScale(tick);
+        const grid = document.createElementNS(ns, 'line');
+        grid.setAttribute('x1', margin.left);
+        grid.setAttribute('y1', y);
+        grid.setAttribute('x2', margin.left + chartWidth);
+        grid.setAttribute('y2', y);
+        grid.setAttribute('stroke', 'rgba(245,240,232,0.12)');
+        grid.setAttribute('stroke-width', '1');
+        addChartEnterClass(grid, 'chart-grid-enter', 70 + tick * 18);
+        svg.appendChild(grid);
+
+        const lbl = document.createElementNS(ns, 'text');
+        lbl.setAttribute('x', margin.left - 10);
+        lbl.setAttribute('y', y + 4);
+        lbl.setAttribute('text-anchor', 'end');
+        lbl.setAttribute('font-family', 'DM Sans');
+        lbl.setAttribute('font-size', '10');
+        lbl.setAttribute('fill', 'rgba(245,240,232,0.72)');
+        lbl.textContent = tick;
+        addChartEnterClass(lbl, 'chart-text-enter', 115 + tick * 22);
+        svg.appendChild(lbl);
+    }
+
+    for (let goals = 0; goals <= maxGoals; goals++) {
+        const x = xScale(goals);
+        const tick = document.createElementNS(ns, 'line');
+        tick.setAttribute('x1', x);
+        tick.setAttribute('y1', margin.top + chartHeight);
+        tick.setAttribute('x2', x);
+        tick.setAttribute('y2', margin.top + chartHeight + 5);
+        tick.setAttribute('stroke', 'rgba(245,240,232,0.45)');
+        tick.setAttribute('stroke-width', '1');
+        addChartEnterClass(tick, 'chart-grid-enter', 130 + goals * 20);
+        svg.appendChild(tick);
+
+        const lbl = document.createElementNS(ns, 'text');
+        lbl.setAttribute('x', x);
+        lbl.setAttribute('y', margin.top + chartHeight + 18);
+        lbl.setAttribute('text-anchor', 'middle');
+        lbl.setAttribute('font-family', 'DM Sans');
+        lbl.setAttribute('font-size', '10');
+        lbl.setAttribute('fill', 'rgba(245,240,232,0.72)');
+        lbl.textContent = goals;
+        addChartEnterClass(lbl, 'chart-text-enter', 160 + goals * 24);
+        svg.appendChild(lbl);
+    }
+
+    const xTitleEl = document.createElementNS(ns, 'text');
+    xTitleEl.setAttribute('x', margin.left + chartWidth / 2);
+    xTitleEl.setAttribute('y', height - 6);
+    xTitleEl.setAttribute('text-anchor', 'middle');
+    xTitleEl.setAttribute('font-family', 'Bebas Neue');
+    xTitleEl.setAttribute('font-size', '11');
+    xTitleEl.setAttribute('letter-spacing', '0.08em');
+    xTitleEl.setAttribute('fill', 'rgba(245,240,232,0.82)');
+    xTitleEl.textContent = 'TOTAL GOALS SCORED';
+    addChartEnterClass(xTitleEl, 'chart-text-enter', 205);
+    svg.appendChild(xTitleEl);
+
+    const collisionMap = {};
+    matches.forEach((match, index) => {
+        const totalGoals = match.goalsHome + match.goalsAway;
+        const totalFantasyPlayers = match.fantacalcioHome + match.fantacalcioAway;
+        const key = `${totalGoals}-${totalFantasyPlayers}`;
+        const count = collisionMap[key] || 0;
+        collisionMap[key] = count + 1;
+
+        const jitterX = ((count % 5) - 2) * 2.8;
+        const jitterY = (Math.floor(count / 5) % 3 - 1) * 2.2;
+        const cx = xScale(totalGoals) + jitterX;
+        const cy = yScale(totalFantasyPlayers) + jitterY;
+
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('cx', cx);
+        dot.setAttribute('cy', cy);
+        dot.setAttribute('r', '5.5');
+        dot.setAttribute('fill', emotionColors[match.emotion] || '#f0c040');
+        dot.setAttribute('stroke', '#f5f0e8');
+        dot.setAttribute('stroke-width', '1.4');
+        dot.classList.add('analysis-chart-dot');
+        addChartEnterClass(dot, 'chart-dot-enter', 240 + index * 55);
+
+        const title = document.createElementNS(ns, 'title');
+        title.textContent = `${match.home} vs ${match.away}\nGoals: ${totalGoals}\nFantasy players: ${totalFantasyPlayers}`;
         dot.appendChild(title);
         svg.appendChild(dot);
     });
@@ -2194,10 +2341,10 @@ const TEAM_CARD_FALLBACK_SCALE_CANDIDATES = [3, 2, 1.5, 1];
 const EXPORTABLE_SVG_IDS = [
     'scatterplot-svg',
     'pitch-svg',
-    'emotion-breakdown-svg',
     'analysis-scatter-svg',
+    'engagement-by-fantasy-svg',
     'engagement-by-emotion-svg',
-    'engagement-by-fantasy-svg'
+    'fantasy-per-goals-svg'
 ];
 
 function initializeExportControls() {
@@ -2783,10 +2930,10 @@ function getExportFileNameBase(svgElement) {
     const exportNameMap = {
         'scatterplot-svg': '01_my_emotional_season',
         'pitch-svg': '02_match_insights_pitch',
-        'emotion-breakdown-svg': '03_emotion_distribution',
         'analysis-scatter-svg': '04_engagement_vs_goals',
         'engagement-by-emotion-svg': '05_avg_engagement_by_emotion',
-        'engagement-by-fantasy-svg': '06_engagement_by_fantasy_players'
+        'engagement-by-fantasy-svg': '06_engagement_by_fantasy_players',
+        'fantasy-per-goals-svg': '07_fantasy_players_per_goals'
     };
 
     if (exportNameMap[svgElement.id]) {
