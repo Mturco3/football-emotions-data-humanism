@@ -56,6 +56,7 @@ const badgeScale = {
 };
 
 let currentMatchId = null;
+let involvementCounterInterval = null;
 
 function normalizeTeamName(teamName) {
     return String(teamName || '').trim().replace(/\s+/g, ' ');
@@ -136,7 +137,7 @@ function maybeWarnFileProtocolExportLimitations() {
 document.addEventListener('DOMContentLoaded', () => {
     populateMatchSelector();
     setupMatchSelector();
-    displayAverageInvolvement();
+    displayNoMatchSelectedState();
     createScatterplot();
     initializeTeamStatisticsSection();
     initializeHeaderAndSectionBehavior();
@@ -391,55 +392,53 @@ function updateScatterplotSelection(matchId) {
 
 // === SECTION: AVERAGE INVOLVEMENT ===
 
-function displayAverageInvolvement() {
-    // Calculate average involvement from all matches
-    const totalInvolvement = matches.reduce((sum, match) => sum + match.involvement, 0);
-    const averageInvolvement = totalInvolvement / matches.length;
-    
-    // Calculate most frequent emotion (mode)
-    const emotionCounts = {};
-    matches.forEach(match => {
-        emotionCounts[match.emotion] = (emotionCounts[match.emotion] || 0) + 1;
-    });
-    
-    // Find the emotion with the highest count
-    let mostFrequentEmotion = null;
-    let maxCount = 0;
-    
-    for (const emotion in emotionCounts) {
-        if (emotionCounts[emotion] > maxCount) {
-            maxCount = emotionCounts[emotion];
-            mostFrequentEmotion = emotion;
-        }
-    }
-    
-    // Apply most frequent emotion to the field
-    const overlay = document.getElementById('emotionOverlay');
-    if (overlay && mostFrequentEmotion) {
-        overlay.style.fill = emotionTints[mostFrequentEmotion];
-        overlay.style.opacity = "1";
+function displayNoMatchSelectedState() {
+    if (involvementCounterInterval) {
+        clearInterval(involvementCounterInterval);
+        involvementCounterInterval = null;
     }
 
-    applyDynamicBackgroundAccentFromEmotion(mostFrequentEmotion);
-    
-    // Display average in the center circle
+    const overlay = document.getElementById('emotionOverlay');
+    if (overlay) {
+        overlay.style.fill = 'transparent';
+        overlay.style.opacity = '0';
+    }
+
+    applyDynamicBackgroundAccentFromEmotion(null);
+
     const numberElement = document.getElementById('involvement-number');
-    numberElement.textContent = Math.round(averageInvolvement);
-    numberElement.style.fill = '#f5f0e8';
-    numberElement.style.filter = 'none';
-    numberElement.style.opacity = '1';
-    
-    // Draw a subtle arc for the average
+    if (numberElement) {
+        numberElement.textContent = '';
+        numberElement.style.fill = '#f5f0e8';
+        numberElement.style.filter = 'none';
+        numberElement.style.opacity = '0';
+    }
+
+    const involvementDisplay = document.getElementById('involvement-display');
+    if (involvementDisplay) {
+        involvementDisplay.style.opacity = '0';
+    }
+
     const arcElement = document.getElementById('involvement-arc');
-    arcElement.style.stroke = 'rgba(245,240,232,0.3)';
-    const circumference = 2 * Math.PI * 80;
-    const progress = (averageInvolvement / 10) * circumference;
-    
-    arcElement.style.strokeDasharray = `${progress} ${circumference}`;
-    arcElement.style.strokeDashoffset = "0";
-    arcElement.style.transform = "rotate(-90deg)";
-    arcElement.style.transformOrigin = "360px 240px";
-    arcElement.style.opacity = '1';
+    if (arcElement) {
+        arcElement.style.stroke = 'transparent';
+        arcElement.style.strokeDasharray = '0 1';
+        arcElement.style.strokeDashoffset = '0';
+        arcElement.style.transform = 'rotate(-90deg)';
+        arcElement.style.transformOrigin = '360px 240px';
+        arcElement.style.opacity = '0';
+    }
+
+    const leftGoalsGroup = document.getElementById('goals-left');
+    const rightGoalsGroup = document.getElementById('goals-right');
+    const playersGroup = document.getElementById('player-figures');
+
+    if (leftGoalsGroup) leftGoalsGroup.innerHTML = '';
+    if (rightGoalsGroup) rightGoalsGroup.innerHTML = '';
+    if (playersGroup) playersGroup.innerHTML = '';
+
+    updateSingleBadge('badge-home', '', 200, 240);
+    updateSingleBadge('badge-away', '', 520, 240);
 }
 
 // === SECTION: MATCH SELECTOR ===
@@ -454,7 +453,7 @@ function populateMatchSelector() {
 
     const defaultOption = document.createElement('option');
     defaultOption.value = '';
-    defaultOption.textContent = 'All matches (season average)';
+    defaultOption.textContent = 'Select a match';
     select.appendChild(defaultOption);
 
     matches.forEach(match => {
@@ -476,7 +475,7 @@ function setupMatchSelector() {
         if (selectedValue === '') {
             currentMatchId = null;
             updateScatterplotSelection(-1);
-            displayAverageInvolvement();
+            displayNoMatchSelectedState();
             return;
         }
 
@@ -528,22 +527,34 @@ function showMatch(matchId) {
 function updateInvolvementDisplay(involvement, color) {
     const numberElement = document.getElementById('involvement-number');
     const arcElement = document.getElementById('involvement-arc');
+    const involvementDisplay = document.getElementById('involvement-display');
+
+    if (involvementDisplay) {
+        involvementDisplay.style.opacity = '1';
+    }
+
+    if (involvementCounterInterval) {
+        clearInterval(involvementCounterInterval);
+        involvementCounterInterval = null;
+    }
     
     // Animate number count-up
     let current = 0;
     const duration = 800;
     const increment = involvement / (duration / 16);
     
-    const counter = setInterval(() => {
+    involvementCounterInterval = setInterval(() => {
         current += increment;
         if (current >= involvement) {
             current = involvement;
-            clearInterval(counter);
+            clearInterval(involvementCounterInterval);
+            involvementCounterInterval = null;
         }
         numberElement.textContent = Math.round(current);
     }, 16);
     
     // Style number with emotion color
+    numberElement.style.opacity = '1';
     numberElement.style.fill = color;
     numberElement.style.filter = `drop-shadow(0 0 8px ${color})`;
     
@@ -557,6 +568,7 @@ function updateInvolvementDisplay(involvement, color) {
     arcElement.style.transform = "rotate(-90deg)";
     arcElement.style.transformOrigin = "360px 240px";
     arcElement.style.transition = "stroke-dasharray 1.2s ease-out";
+    arcElement.style.opacity = '1';
 }
 
 // === SECTION: GOALS VISUALIZATION ===
@@ -818,6 +830,18 @@ function updateBadges(homeTeam, awayTeam, color) {
 
 function updateSingleBadge(badgeId, teamName, x, y) {
     const badgeGroup = document.getElementById(badgeId);
+    if (!badgeGroup) {
+        return;
+    }
+
+    const normalizedTeamName = normalizeTeamName(teamName);
+
+    if (!normalizedTeamName) {
+        badgeGroup.innerHTML = '';
+        badgeGroup.style.opacity = 0;
+        return;
+    }
+
     badgeGroup.innerHTML = '';
 
     const ns = 'http://www.w3.org/2000/svg';
@@ -832,7 +856,6 @@ function updateSingleBadge(badgeId, teamName, x, y) {
     circle.setAttribute('stroke', '#f5f0e8');
     circle.setAttribute('stroke-width', 2);
 
-    const normalizedTeamName = normalizeTeamName(teamName);
     const initials = getTeamInitials(normalizedTeamName);
     const text = document.createElementNS(ns, 'text');
     text.setAttribute('x', x);
@@ -2308,7 +2331,7 @@ async function ensureExportContextReady() {
         if (matchSelect.value === '') {
             currentMatchId = null;
             updateScatterplotSelection(-1);
-            displayAverageInvolvement();
+            displayNoMatchSelectedState();
         } else {
             const matchId = Number(matchSelect.value);
             if (!Number.isNaN(matchId)) {

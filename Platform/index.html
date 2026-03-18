@@ -31,7 +31,7 @@
                     <label for="match-select">SELECT A MATCH</label>
                     <div class="selector-input-wrap">
                         <select id="match-select" class="dropdown-select" aria-label="Select a match">
-                            <option value="">All matches (season average)</option>
+                            <option value="">Select a match</option>
                         </select>
                     </div>
                 </section>
@@ -142,7 +142,7 @@
             <g id="goals-right"></g>
             
             <!-- Center circle involvement indicator -->
-            <g id="involvement-display">
+            <g id="involvement-display" opacity="0">
                 <!-- Progress arc (drawn by JS) -->
                 <circle id="involvement-arc" cx="360" cy="240" r="80" fill="none" stroke-width="5" opacity="0.8"/>
                 
@@ -296,7 +296,7 @@
                             <svg id="team-engagement-svg" viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg" aria-label="Line chart of engagement across selected team matches"></svg>
                         </article>
                         <article class="analysis-card analysis-card-wide">
-                            <h3>Emotion Distribution (Selected Team)</h3>
+                            <h3>Emotion Distribution</h3>
                             <svg id="team-emotion-svg" viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg" aria-label="Emotion distribution for selected team"></svg>
                         </article>
                     </div>
