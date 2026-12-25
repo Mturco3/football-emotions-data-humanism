@@ -1,10 +1,19 @@
-# Sources
+# Course material and submission copies
 /Sources
+/Submission
+/Platform_instructions.pdf
 
-# Report
-/Report
+# LaTeX build files
+Report/*.aux
+Report/*.fdb_latexmk
+Report/*.fls
+Report/*.log
+Report/*.out
+Report/*.toc
+Report/*.synctex.gz
+Report/report_tmp.*
 
-
-
-
-
+# Python
+__pycache__/
+.ipynb_checkpoints/
+.venv/
