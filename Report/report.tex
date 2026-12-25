@@ -1,0 +1,553 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tabularx}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+
+\geometry{margin=2.5cm, top=2.6cm, bottom=2.6cm}
+
+\setlength{\parindent}{0pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{10pt}
+\setlength{\footskip}{18pt}
+\setlist{itemsep=2pt, topsep=4pt, parsep=0pt, partopsep=0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\lhead{Michele Turco - 813061}
+\chead{Data Visualization - Data Humanism}
+\rhead{A.Y.\ 2025/2026}
+\cfoot{Emotions in 22 People Around a Ball}
+\rfoot{\thepage}
+
+\definecolor{chartbg}{HTML}{2D4733}
+
+\newcommand{\darkframe}[1]{%
+    {\setlength{\fboxsep}{4pt}\colorbox{chartbg}{#1}}%
+}
+
+\title{Emotions in 22 People Around a Ball\\[0.5em]
+\large Data Humanism Report}
+\author{Michele Turco, Data Visualization 2026, Luiss Guido Carli}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{fancy}
+
+% ---------------------------------------------------------------
+\section{Introduction}
+% ---------------------------------------------------------------
+
+\subsection{The Humanism of the Dataset}
+
+The choice to build a personal dataset around watching football
+arose from the conviction that the most honest data
+is often the closest to us.
+Each match represents a discrete, bounded event
+that produces an immediate emotional response,
+interrupts the rhythm of a day
+and links internal states to external outcomes in non-uniform ways.
+
+However, in this case numbers do not replace the richness of the lived moment:
+they organize it, make it legible and invite comparison across observations
+that would otherwise dissolve into memory.
+
+\subsection{A Note for Non-Football Readers}
+
+This project is designed to remain accessible
+to readers who do not follow football.
+Hence, there is the need to explain that fantasy football is a game in which participants
+select real players and accumulate points
+based on those players' actual in-match performances. Basically, the more players one has selected in a given match,
+the more reasons there are to follow it closely, since the performance of those players directly affects one's fantasy score.
+
+% ---------------------------------------------------------------
+\section{Dataset}
+% ---------------------------------------------------------------
+
+\subsection{Variable Choice}
+
+Six variables were tracked across the dataset.
+The home team, away team and date together identify each match record
+and are not directly involved in the analyses,
+but provide the relational frame within which all other variables are read.
+The remaining variables are described below.
+
+\begin{itemize}
+    \item \textbf{Home Goals and Away Goals.}
+    Goals are recorded as two separate variables in the raw dataset,
+    one for the home team and one for the away team.
+    This distinction preserves the full match result
+    and allows outcome-based readings,
+    such as identifying wins, draws and losses.
+    In the main visualization and in most of the analytical plots,
+    the two are summed into a single \texttt{total\_goals} processed variable,
+    which is used as the primary indicator of match intensity.
+
+    \item \textbf{Fantasy Players Involved.}
+    The number of fantasy football players fielded in a given match
+    is a direct measure of personal interest:
+    the more players one has selected in that game,
+    the more reasons there are to follow it closely.
+
+    \item \textbf{Engagement Level (1--10).}
+    A self-assessed score of attentional involvement during the match. 
+    It was evaluated through observable behavioral cues:
+    frequency of phone distractions,continuity of attention throughout the match
+    and whether one stood up at any point. Standing, whether in response to a goal, 
+    a near miss, or a moment of tension, was treated as a particularly meaningful signal,
+    crossing the threshold from mental engagement to physical response
+    and qualitatively distinct from passive attentive watching.
+    These cues anchor the score in behavior
+    rather than leaving it as a purely subjective impression.
+
+    \item \textbf{Post-Match Emotional Status.}
+    A qualitative label describing how the experience was processed
+    in the moments following the final whistle.
+    The four recorded levels are Happy, Sad, Entertained and Neutral.
+    The latter refers to how one felt
+    \textit{after} the match ended, not during it, 
+    a distinction that proves meaningful when a gripping match
+    still leaves a negative emotional residue afterwards.
+\end{itemize}
+
+The full variable structure is reported in the appendix
+(see Table~\ref{tab:dataset}).
+
+In all visual analyses, engagement functions as the central dependent variable,
+with emotional status as a qualitative overlay.
+Home and away goals are aggregated into a total goals count
+in the main visualization and in most analytical plots.
+
+\subsection{Data Collection}
+
+Data was collected using a Google Sheets file,
+chosen for its accessibility across devices:
+entries could be appended from a phone immediately after a match
+or from a computer shortly after,
+keeping the recording process frictionless.
+Each record was added around 15 minutes after the final whistle,
+a deliberate choice to allow the immediate emotional response to settle
+while keeping the observation close enough to the experience
+to avoid the distortions that accumulate with retrospective recall.
+Once the collection phase was complete,
+the data was exported to CSV format.
+This conversion was driven by the nature of the final output:
+an interactive HTML visualization,
+for which a CSV file is a more suitable and readable source
+than a spreadsheet,
+both in terms of parsing and integration with web-based tools.
+
+
+\subsection{Dataset Overview}
+
+The final dataset includes 13 matches
+observed between 21/02/2026 and 07/03/2026.
+Across the 13 observations,
+four emotional outcomes were recorded:
+Happy in 4 matches (31\%)
+and Sad, Entertained and Neutral each in 3 matches (23\% each) with an average
+engagement of 6.6 out of 10. Other relevant statistics 
+are summarized in Table~\ref{tab:summary} in the appendix.
+
+% ---------------------------------------------------------------
+\section{Data Visualization}
+% ---------------------------------------------------------------
+
+In order to visualize the data and display relevant patterns,
+an \href{https://mturco3.github.io/football-emotions-data-humanism/}{interactive HTML page} was developed
+using CSS and JavaScript.
+The platform is organized into three main sections.
+The first is the main visualization,
+in which the entire dataset is displayed simultaneously,
+giving an immediate sense of the overall distribution
+of engagement, emotion and goals across all 13 matches.
+The second is the data analysis section,
+in which the focus shifts to identifying
+the principal patterns and correlations
+that emerge from the data,
+through a set of targeted plots
+each designed to isolate a specific relationship
+between variables.
+The third section is dedicated to team-specific statistics,
+allowing a closer reading of whether meaningful differences
+in engagement or emotional outcome exist
+between teams that appear more than once in the dataset.
+This section is available only for teams
+with at least two recorded matches,
+as a single observation would not support
+any reliable comparison.
+
+\subsection{Main Visualization}
+
+The main visualization is the product of a deliberate design choice:
+the goal was to build a view
+in which multiple dimensions (matches) of the same experience
+are simultaneously readable within one coherent space while still allowing 
+for the close inspection of individual observations. Achieving this requires 
+a precise allocation of visual channels
+so that each additional dimension enriches rather than complicates the picture.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \darkframe{\includegraphics[width=\dimexpr\linewidth-8pt\relax]{figures/01_my_emotional_season.png}}
+        \caption{My Emotional Season: all 13 matches as a bubble chart.}
+        \label{fig:scatter}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \darkframe{\includegraphics[width=\dimexpr\linewidth-8pt\relax]{figures/02_match_insights_pitch.png}}
+        \caption{Match Insights: interactive detail view for the selected match.}
+        \label{fig:pitch}
+    \end{subfigure}
+
+    \vspace{0.5em}
+    \darkframe{\includegraphics[width=\dimexpr\linewidth-8pt\relax]{figures/section1_legend_card.png}}
+
+    \caption{Legend}
+    \label{fig:main}
+\end{figure}
+
+The left panel is structured around two main axes
+and three additional encoding channels.
+
+\begin{itemize}
+    \item \textbf{Horizontal axis.}
+    Each match is positioned by its label,
+    giving every observation a unique and fixed location
+    across the chart.
+
+    \item \textbf{Vertical axis.}
+    Engagement level is read directly from the height of each bubble,
+    establishing the primary analytical dimension of the visualization.
+
+    \item \textbf{Bubble size and ball icons.}
+    Size encodes the total number of goals scored. Since size alone can 
+    be ambiguous when values are close,
+    each bubble is also annotated with a corresponding number of ball icons,
+    providing a countable confirmation of the same quantity.
+    This redundant encoding prevents misreading
+    without introducing new visual complexity,
+    allowing the reader to move between an approximate gestalt reading
+    and an exact count depending on the precision required.
+
+    \item \textbf{Color.}
+    Post-match emotion is encoded through a consistent color palette
+    that runs through every other chart in the platform,
+    so that the emotional dimension remains immediately legible
+    without re-reading a legend.
+
+    \item \textbf{Figure icons below the axis.}
+    Fantasy involvement, the most contextual variable,
+    is represented as a row of figure icons placed beneath the horizontal axis.
+    This removes it from the main plot space
+    while keeping it within the visual field,
+    preserving clarity without discarding the information.
+\end{itemize}
+
+The right panel provides a close reading of any individual match.
+Selecting a bubble updates the pitch view in real time,
+displaying fantasy player counts per team
+and the overall involvement score in the center circle. This two-panel 
+structure reflects a principle
+that governs effective information design:
+a good visualization should support multiple levels of analysis,
+from a broad comparative overview
+to the close inspection of any specific observation,
+without requiring the reader to navigate to a separate view.
+Each bubble in the left panel is a full match,
+a specific evening with a specific emotional outcome.
+Keeping individual observations visible and identifiable,
+rather than collapsing them into summary statistics,
+is what makes the visualization honest
+about the texture of the underlying experience.
+
+% ---------------------------------------------------------------
+\section{Data Analysis and Interpretation}
+% ---------------------------------------------------------------
+
+During the analysis step, three central findings emerged from the data,
+each grounded in the visualizations produced during the project. The patterns and correlations 
+described in the following section
+emerged directly from interacting with these visualizations,
+and each finding is grounded in one or more of the plots
+available within the platform.
+
+\bigskip
+
+\textbf{Goals drive engagement; fantasy does not.}
+Across all 13 matches,
+the total number of goals scored is the variable most directly
+and consistently associated with higher attentional involvement,
+while fantasy involvement proves to be a weak predictor at best.
+
+\begin{figure}[H]
+    \centering
+    \darkframe{%
+        \includegraphics[width=\dimexpr\linewidth-8pt\relax,height=0.22\textheight,keepaspectratio]%
+            {figures/04_engagement_vs_goals.png}}
+    \caption{Engagement vs.\ total goals scored.}
+    \label{fig:eng_goals}
+\end{figure}
+
+From the scatterplot in Figure~\ref{fig:eng_goals}, it is possible to see a
+clear upward trend linking goals scored to engagement.
+Both matches with six and five goals reached engagement 10, 
+while both zero-goal matches sit at the lowest values in the dataset.
+The pattern is direct and requires no inferential apparatus.
+
+\begin{figure}[H]
+    \centering
+    \darkframe{%
+        \includegraphics[width=\dimexpr\linewidth-8pt\relax,height=0.22\textheight,keepaspectratio]%
+            {figures/06_engagement_by_fantasy_players.png}}
+    \caption{Engagement vs.\ fantasy players per match.}
+    \label{fig:fantasy}
+\end{figure}
+
+No equivalent trend appears in the scatterplot~\ref{fig:fantasy} for fantasy involvement. 
+The point cloud is flat and diffuse,
+with engagement 10 recorded at both zero and six fantasy players
+and low engagement appearing at both low and high fantasy counts.
+The point cloud spans the full vertical range at nearly every level of fantasy count.
+
+This confirms that football generates engagement intrinsically,
+through goals, tension and narrative momentum.
+Fantasy adds a layer of personal investment
+but it cannot manufacture attention
+when the match itself fails to provide the spectacle.
+
+\bigskip
+
+\textbf{Sadness keeps you watching; neutrality does not.}
+Emotional outcomes are not uniformly distributed across engagement levels.
+
+\begin{figure}[H]
+    \centering
+    \darkframe{%
+        \includegraphics[width=\dimexpr\linewidth-8pt\relax,height=0.22\textheight,keepaspectratio]%
+            {figures/05_avg_engagement_by_emotion.png}}
+    \caption{Average engagement level associated with each
+    post-match emotional outcome.}
+    \label{fig:eng_emotion}
+\end{figure}
+
+Figure~\ref{fig:eng_emotion} reveals a striking asymmetry:
+Sad and Happy outcomes are both associated with comparably high engagement.
+A match that ends in personal disappointment
+does not produce detachment: it produces the opposite.
+Caring enough to be affected by a negative result
+is itself a form of intense involvement
+and the engagement scores confirm that
+the most emotionally costly matches are also among the most attentively watched.
+Entertained sits in a similar range,
+consistent with spectacles that absorb attention
+without triggering a partisan reaction.
+
+Neutral is the exception that clarifies the rule.
+Matches recorded as emotionally neutral
+cluster at the low end of the engagement scale
+and this is not a coincidence.
+Neutral here does not mean calm or satisfied:
+it means that the match did not generate enough stakes,
+narrative tension, or personal relevance
+to leave any emotional mark.
+The absence of emotional response
+and the absence of attentional involvement
+are two faces of the same experience.
+One can be sad and deeply engaged;
+one cannot be neutral and deeply engaged,
+because neutrality in this context
+is precisely the state in which nothing on the pitch
+was worth watching closely.
+
+\bigskip
+
+\textbf{Inter Milan and Juventus: the weight of attachment and a sporting attitude.}
+Not all engagement is the same quality.
+Two teams occupy a qualitatively different position from the rest:
+Inter Milan and Juventus.
+
+\begin{figure}[H]
+    \centering
+    \darkframe{\includegraphics[width=\dimexpr\linewidth-8pt\relax,height=0.24\textheight,keepaspectratio]{figures/section3_team_statistics_inter_card.png}}
+    \caption{Inter Milan}
+    \label{fig:inter_card}
+\end{figure}
+
+The Inter Milan card tells the story of a followed team.
+Four matches, an average engagement of 6.0
+and a record of two wins, one draw and one loss
+add up to a picture of investment tempered by disappointment.
+The engagement timeline shows peaks and drops,
+reflecting the uneven emotional arc
+of watching a team whose results are taken personally.
+Across all four matches, not a single Entertained outcome was recorded.
+The latter is indeed the emotion of the neutral spectator,
+the one who can appreciate the spectacle without needing a particular result.
+With Inter, that detachment is simply not available.
+Every match carries a weight of expectation
+that forecloses the possibility of watching it with lightness,
+and leaves room only for satisfaction, disappointment, or the uneasy suspension of a draw.
+The variability of its engagement scores is the numerical signature of that burden.
+
+\begin{figure}[H]
+    \centering
+    \darkframe{\includegraphics[width=\dimexpr\linewidth-8pt\relax,height=0.24\textheight,keepaspectratio]{figures/section3_team_statistics_juventus_card.png}}
+    \caption{Juventus}
+    \label{fig:juve_card}
+\end{figure}
+
+The Juventus card tells a completely different story.
+Three matches, an average engagement of 9.3,
+ten goals scored in three games
+and a record of two wins and one draw
+add up to a picture of consistently spectacular football.
+The engagement timeline barely dips across the three observations,
+hovering near the top of the scale throughout.
+This is the highest average engagement
+of any multi-match team in the dataset.
+Juventus is a rival,
+watched without the burden of partisan expectation
+and the data reflects what genuine appreciation of the spectacle looks like:
+alert, absorbed and entirely independent of which side wins.
+The Entertained emotional outcome,
+which corresponds to exactly this mode of watching,
+is the direct product of matches that deliver goals, tension and quality
+without requiring the viewer to need a particular result.
+This sporting attitude was not anticipated as a finding
+when the data collection began.
+It only becomes visible when emotional response
+is recorded honestly as an independent variable,
+separate from match outcome and team allegiance.
+
+\bigskip
+
+\textbf{Final Insights.} Taken together,
+these findings confirm that the emotional experience of watching football
+is driven primarily by the intrinsic quality of the spectacle
+and by the relational meaning each team carries. Fantasy 
+involvement and partisan outcomes explain far less
+than the number of goals on the pitch
+and the degree of personal attachment to the team involved.
+The dataset does not merely record sporting events.
+It documents a structured reflection on attention, emotion
+and personal investment in everyday life
+and it shows that data collected with care
+can turn even the most familiar habit
+into a source of genuine self-knowledge.
+
+\appendix
+\section*{Appendix}
+
+\subsection*{Dataset Structure Table}
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Structure of the dataset: variable names, types and value ranges.}
+    \label{tab:dataset}
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabular}{@{} l l l @{}}
+        \toprule
+        \textbf{Variable}
+            & \textbf{Type}
+            & \textbf{Values} \\
+        \midrule
+        \texttt{home\_team}
+            & String   & Team name \\
+        \texttt{away\_team}
+            & String   & Team name \\
+        \texttt{date}
+            & Date     & DD/MM/YYYY \\
+        \texttt{home\_goals}
+            & Integer  & $\geq 0$ \\
+        \texttt{away\_goals}
+            & Integer  & $\geq 0$ \\
+        \texttt{fantasy\_players\_home}
+            & Integer  & $\geq 0$ \\
+        \texttt{fantasy\_players\_away}
+            & Integer  & $\geq 0$ \\
+        \texttt{engagement}
+            & Integer  & 1 to 10 \\
+        \texttt{emotion}
+            & Category & Happy, Sad, Entertained, Neutral \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection*{Dataset Summary Table}
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Summary statistics of the dataset.}
+    \label{tab:summary}
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabular}{@{} l l l l l @{}}
+        \toprule
+        \textbf{Total Matches}
+            & \textbf{Avg Engagement}
+            & \textbf{Total Goals}
+            & \textbf{Top Emotion}
+            & \textbf{Fantasy / Match} \\
+        \midrule
+        13
+            & 6.6 / 10
+            & 35
+            & Happy
+            & 2.0 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection*{Interactive Platform}
+The interactive platform is available at the following address.
+All analyses and visualizations described in this report
+can be explored directly through the browser,
+without any installation required.
+
+\medskip
+\texttt{https://mturco3.github.io/football-emotions-data-humanism/}
+
+\subsection*{Use of Artificial Intelligence Tools}
+
+Artificial intelligence tools were used in two supporting capacities during this project.
+The first was in the development of the interactive platform:
+AI assistance was used to support the writing and debugging of
+HTML, CSS and JavaScript code,
+accelerating the implementation of features
+that had already been designed and specified independently.
+The second was in the preparation of this report:
+AI tools were used for grammatical correction,
+sentence restructuring and overall text organization,
+helping to improve clarity and consistency of expression.
+
+The conceptual and creative core of the project is entirely original.
+The choice of graphical representation,
+the design of the visual encoding system,
+the selection of which variables to track and how to display them
+and the insights drawn from the data
+were developed independently and without AI involvement.
+AI was used as an implementation and editing aid,
+not as a source of ideas.
+
+\end{document}
