@@ -34,10 +34,6 @@ const emotionTints = {
   Neutral:     "rgba(154,165,180, 0.05)"
 };
 
-const emotionEmojis = {
-  Happy: "😄", Sad: "😔", Entertained: "😂", Neutral: "😐"
-};
-
 const badgeMap = {
   "Inter": "inter.png", "Como": "como.png", "Torino": "torino.png",
   "Lazio": "lazio.png", "Roma": "roma.png", "Juve": "juventus.png",
@@ -920,57 +916,6 @@ function getTeamInitials(teamName) {
     return words.map(w => w[0]).join('').toUpperCase().substring(0, 3);
 }
 
-function updateSelectedTeamBadge(teamName) {
-    const badgeImage = document.getElementById('team-selected-badge-image');
-    const badgeFallback = document.getElementById('team-selected-badge-fallback');
-
-    if (!badgeImage || !badgeFallback) {
-        return;
-    }
-
-    const normalizedTeamName = normalizeTeamName(teamName);
-
-    const fallbackLabel = normalizedTeamName ? getTeamInitials(normalizedTeamName) : 'TM';
-    badgeFallback.textContent = fallbackLabel;
-
-    const badgeFile = resolveBadgeFile(normalizedTeamName);
-    if (!badgeFile) {
-        badgeImage.hidden = true;
-        badgeImage.removeAttribute('src');
-        badgeImage.removeAttribute('data-src');
-        badgeFallback.hidden = false;
-        return;
-    }
-
-    const imagePath = getBadgeAssetPath(badgeFile);
-    const badgeScaleFactor = getBadgeScale(normalizedTeamName);
-    badgeImage.hidden = true;
-    badgeFallback.hidden = false;
-    badgeImage.style.width = `${Math.round(badgeScaleFactor * 100)}%`;
-    badgeImage.style.height = `${Math.round(badgeScaleFactor * 100)}%`;
-
-    badgeImage.onload = () => {
-        if (badgeImage.getAttribute('data-src') !== imagePath) {
-            return;
-        }
-
-        badgeImage.hidden = false;
-        badgeFallback.hidden = true;
-    };
-
-    badgeImage.onerror = () => {
-        if (badgeImage.getAttribute('data-src') !== imagePath) {
-            return;
-        }
-
-        badgeImage.hidden = true;
-        badgeFallback.hidden = false;
-    };
-
-    badgeImage.setAttribute('data-src', imagePath);
-    badgeImage.src = imagePath;
-}
-
 function getShortName(teamName) {
     const abbreviations = {
         "Inter": "INT", "Como": "COM", "Torino": "TOR", "Lazio": "LAZ",
@@ -1181,217 +1126,6 @@ function renderAggregatedAnalysis() {
     renderEngagementVsGoalsScatter();
     renderEngagementByFantasyChart();
     renderEngagementByEmotionChart();
-}
-
-function renderEmotionBreakdown(emotionCounts, totalMatches) {
-    const svg = document.getElementById('emotion-breakdown-svg');
-    if (!svg) return;
-    const ns = 'http://www.w3.org/2000/svg';
-    svg.innerHTML = '';
-
-    const width = 560, height = 280;
-    const margin = { top: 24, right: 90, bottom: 44, left: 100 };
-    const chartWidth = width - margin.left - margin.right;
-    const chartHeight = height - margin.top - margin.bottom;
-
-    const sorted = Object.entries(emotionCounts)
-        .sort((a, b) => b[1] - a[1])
-        .map(([emotion, count]) => ({ emotion, count, pct: (count / totalMatches) * 100 }));
-
-    const maxPct = 100;
-    const bandH = chartHeight / sorted.length;
-    const barPad = 14;
-    const barH = Math.max(10, bandH - 2 * barPad);
-    const xScale = (pct) => margin.left + (pct / maxPct) * chartWidth;
-
-    // x axis
-    const xAxis = document.createElementNS(ns, 'line');
-    xAxis.setAttribute('x1', margin.left); xAxis.setAttribute('y1', margin.top + chartHeight);
-    xAxis.setAttribute('x2', margin.left + chartWidth); xAxis.setAttribute('y2', margin.top + chartHeight);
-    xAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)'); xAxis.setAttribute('stroke-width', '1.2');
-    addChartEnterClass(xAxis, 'chart-grid-enter', 0); svg.appendChild(xAxis);
-
-    // y axis
-    const yAxis = document.createElementNS(ns, 'line');
-    yAxis.setAttribute('x1', margin.left); yAxis.setAttribute('y1', margin.top);
-    yAxis.setAttribute('x2', margin.left); yAxis.setAttribute('y2', margin.top + chartHeight);
-    yAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)'); yAxis.setAttribute('stroke-width', '1.2');
-    addChartEnterClass(yAxis, 'chart-grid-enter', 20); svg.appendChild(yAxis);
-
-    // x grid lines at 25%, 50%, 75%, 100%
-    [25, 50, 75, 100].forEach((tick, ti) => {
-        const x = xScale(tick);
-        const grid = document.createElementNS(ns, 'line');
-        grid.setAttribute('x1', x); grid.setAttribute('y1', margin.top);
-        grid.setAttribute('x2', x); grid.setAttribute('y2', margin.top + chartHeight);
-        grid.setAttribute('stroke', 'rgba(245,240,232,0.1)'); grid.setAttribute('stroke-width', '1');
-        addChartEnterClass(grid, 'chart-grid-enter', 40 + ti * 18); svg.appendChild(grid);
-
-        const lbl = document.createElementNS(ns, 'text');
-        lbl.setAttribute('x', x); lbl.setAttribute('y', margin.top + chartHeight + 16);
-        lbl.setAttribute('text-anchor', 'middle'); lbl.setAttribute('font-family', 'DM Sans');
-        lbl.setAttribute('font-size', '10'); lbl.setAttribute('fill', 'rgba(245,240,232,0.72)');
-        lbl.textContent = `${tick}%`;
-        addChartEnterClass(lbl, 'chart-text-enter', 80 + ti * 24); svg.appendChild(lbl);
-    });
-
-    // bars
-    sorted.forEach((item, i) => {
-        const y = margin.top + i * bandH + barPad;
-        const barWidth = Math.max(2, (item.pct / maxPct) * chartWidth);
-
-        const bar = document.createElementNS(ns, 'rect');
-        bar.setAttribute('x', margin.left); bar.setAttribute('y', y);
-        bar.setAttribute('width', barWidth); bar.setAttribute('height', barH);
-        bar.setAttribute('rx', '3');
-        bar.setAttribute('fill', emotionColors[item.emotion] || '#ba9850');
-        bar.setAttribute('opacity', '0.82');
-        addChartEnterClass(bar, 'chart-bar-enter', 140 + i * 90); svg.appendChild(bar);
-
-        // emotion label on the left
-        const nameLabel = document.createElementNS(ns, 'text');
-        nameLabel.setAttribute('x', margin.left - 8); nameLabel.setAttribute('y', y + barH / 2 + 4);
-        nameLabel.setAttribute('text-anchor', 'end'); nameLabel.setAttribute('font-family', 'DM Sans');
-        nameLabel.setAttribute('font-size', '11'); nameLabel.setAttribute('fill', 'rgba(245,240,232,0.82)');
-        nameLabel.textContent = item.emotion;
-        addChartEnterClass(nameLabel, 'chart-text-enter', 160 + i * 80); svg.appendChild(nameLabel);
-
-        // count + % label at end of bar
-        const valLabel = document.createElementNS(ns, 'text');
-        valLabel.setAttribute('x', margin.left + barWidth + 6); valLabel.setAttribute('y', y + barH / 2 + 4);
-        valLabel.setAttribute('text-anchor', 'start'); valLabel.setAttribute('font-family', 'DM Sans');
-        valLabel.setAttribute('font-size', '10'); valLabel.setAttribute('fill', 'rgba(245,240,232,0.72)');
-        valLabel.textContent = `${item.count}  (${Math.round(item.pct)}%)`;
-        addChartEnterClass(valLabel, 'chart-text-enter', 200 + i * 80); svg.appendChild(valLabel);
-    });
-
-    // x title
-    const xTitleEl = document.createElementNS(ns, 'text');
-    xTitleEl.setAttribute('x', margin.left + chartWidth / 2); xTitleEl.setAttribute('y', height - 6);
-    xTitleEl.setAttribute('text-anchor', 'middle'); xTitleEl.setAttribute('font-family', 'Bebas Neue');
-    xTitleEl.setAttribute('font-size', '11'); xTitleEl.setAttribute('letter-spacing', '0.08em');
-    xTitleEl.setAttribute('fill', 'rgba(245,240,232,0.82)'); xTitleEl.textContent = 'SHARE OF MATCHES';
-    addChartEnterClass(xTitleEl, 'chart-text-enter', 280); svg.appendChild(xTitleEl);
-}
-
-function renderMatchOutcomeChart() {
-    const svg = document.getElementById('match-outcome-svg');
-    if (!svg) return;
-    const ns = 'http://www.w3.org/2000/svg';
-    svg.innerHTML = '';
-
-    const width = 560, height = 280;
-    const margin = { top: 24, right: 26, bottom: 50, left: 50 };
-    const chartWidth = width - margin.left - margin.right;
-    const chartHeight = height - margin.top - margin.bottom;
-
-    const groups = { 'Home Win': [], 'Draw': [], 'Away Win': [] };
-    matches.forEach(m => {
-        if (m.goalsHome > m.goalsAway) groups['Home Win'].push(m);
-        else if (m.goalsHome === m.goalsAway) groups['Draw'].push(m);
-        else groups['Away Win'].push(m);
-    });
-
-    const data = ['Home Win', 'Draw', 'Away Win'].map(label => ({
-        label,
-        count: groups[label].length,
-        avg: groups[label].length
-            ? groups[label].reduce((s, m) => s + m.involvement, 0) / groups[label].length
-            : 0
-    }));
-
-    const yScale = (e) => margin.top + chartHeight - (e / 10) * chartHeight;
-    const bandWidth = chartWidth / data.length;
-    const barPad = 38;
-    const barW = Math.max(20, bandWidth - 2 * barPad);
-
-    // axes
-    const xAxis = document.createElementNS(ns, 'line');
-    xAxis.setAttribute('x1', margin.left); xAxis.setAttribute('y1', margin.top + chartHeight);
-    xAxis.setAttribute('x2', margin.left + chartWidth); xAxis.setAttribute('y2', margin.top + chartHeight);
-    xAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)'); xAxis.setAttribute('stroke-width', '1.2');
-    addChartEnterClass(xAxis, 'chart-grid-enter', 0); svg.appendChild(xAxis);
-
-    const yAxis = document.createElementNS(ns, 'line');
-    yAxis.setAttribute('x1', margin.left); yAxis.setAttribute('y1', margin.top);
-    yAxis.setAttribute('x2', margin.left); yAxis.setAttribute('y2', margin.top + chartHeight);
-    yAxis.setAttribute('stroke', 'rgba(245,240,232,0.45)'); yAxis.setAttribute('stroke-width', '1.2');
-    addChartEnterClass(yAxis, 'chart-grid-enter', 20); svg.appendChild(yAxis);
-
-    // y grid + labels
-    [0, 2, 4, 6, 8, 10].forEach((tick, ti) => {
-        const y = yScale(tick);
-        const grid = document.createElementNS(ns, 'line');
-        grid.setAttribute('x1', margin.left); grid.setAttribute('y1', y);
-        grid.setAttribute('x2', margin.left + chartWidth); grid.setAttribute('y2', y);
-        grid.setAttribute('stroke', 'rgba(245,240,232,0.1)'); grid.setAttribute('stroke-width', '1');
-        addChartEnterClass(grid, 'chart-grid-enter', 40 + ti * 18); svg.appendChild(grid);
-
-        const lbl = document.createElementNS(ns, 'text');
-        lbl.setAttribute('x', margin.left - 8); lbl.setAttribute('y', y + 4);
-        lbl.setAttribute('text-anchor', 'end'); lbl.setAttribute('font-family', 'DM Sans');
-        lbl.setAttribute('font-size', '10'); lbl.setAttribute('fill', 'rgba(245,240,232,0.72)');
-        lbl.textContent = tick;
-        addChartEnterClass(lbl, 'chart-text-enter', 80 + ti * 22); svg.appendChild(lbl);
-    });
-
-    // bars + labels
-    data.forEach((item, i) => {
-        const cx = margin.left + i * bandWidth + bandWidth / 2;
-        const x = cx - barW / 2;
-        const y = yScale(item.avg);
-        const bH = margin.top + chartHeight - y;
-
-        const bar = document.createElementNS(ns, 'rect');
-        bar.setAttribute('x', x); bar.setAttribute('y', y);
-        bar.setAttribute('width', barW); bar.setAttribute('height', Math.max(1, bH));
-        bar.setAttribute('rx', '3');
-        bar.setAttribute('fill', 'rgba(186,152,80,0.18)');
-        bar.setAttribute('stroke', 'rgba(186,152,80,0.45)'); bar.setAttribute('stroke-width', '1');
-        addChartEnterClass(bar, 'chart-bar-enter', 130 + i * 90); svg.appendChild(bar);
-
-        // avg engagement value above bar
-        const valLabel = document.createElementNS(ns, 'text');
-        valLabel.setAttribute('x', cx); valLabel.setAttribute('y', y - 6);
-        valLabel.setAttribute('text-anchor', 'middle'); valLabel.setAttribute('font-family', 'DM Sans');
-        valLabel.setAttribute('font-size', '11'); valLabel.setAttribute('fill', 'rgba(186,152,80,0.9)');
-        valLabel.textContent = item.avg.toFixed(1);
-        addChartEnterClass(valLabel, 'chart-text-enter', 190 + i * 80); svg.appendChild(valLabel);
-
-        // match count label (n = X)
-        const countLabel = document.createElementNS(ns, 'text');
-        countLabel.setAttribute('x', cx); countLabel.setAttribute('y', y - 18);
-        countLabel.setAttribute('text-anchor', 'middle'); countLabel.setAttribute('font-family', 'DM Sans');
-        countLabel.setAttribute('font-size', '9'); countLabel.setAttribute('fill', 'rgba(245,240,232,0.5)');
-        countLabel.textContent = `n=${item.count}`;
-        addChartEnterClass(countLabel, 'chart-text-enter', 210 + i * 80); svg.appendChild(countLabel);
-
-        // x label (outcome name)
-        const xLabel = document.createElementNS(ns, 'text');
-        xLabel.setAttribute('x', cx); xLabel.setAttribute('y', margin.top + chartHeight + 18);
-        xLabel.setAttribute('text-anchor', 'middle'); xLabel.setAttribute('font-family', 'DM Sans');
-        xLabel.setAttribute('font-size', '10'); xLabel.setAttribute('fill', 'rgba(245,240,232,0.72)');
-        xLabel.textContent = item.label;
-        addChartEnterClass(xLabel, 'chart-text-enter', 230 + i * 70); svg.appendChild(xLabel);
-    });
-
-    // y title
-    const yTitleEl = document.createElementNS(ns, 'text');
-    yTitleEl.setAttribute('x', 13); yTitleEl.setAttribute('y', margin.top + chartHeight / 2);
-    yTitleEl.setAttribute('text-anchor', 'middle'); yTitleEl.setAttribute('font-family', 'Bebas Neue');
-    yTitleEl.setAttribute('font-size', '11'); yTitleEl.setAttribute('letter-spacing', '0.08em');
-    yTitleEl.setAttribute('fill', 'rgba(245,240,232,0.82)');
-    yTitleEl.setAttribute('transform', `rotate(-90, 13, ${margin.top + chartHeight / 2})`);
-    yTitleEl.textContent = 'AVG ENGAGEMENT';
-    addChartEnterClass(yTitleEl, 'chart-grid-enter', 240); svg.appendChild(yTitleEl);
-
-    // x title
-    const xTitleEl = document.createElementNS(ns, 'text');
-    xTitleEl.setAttribute('x', margin.left + chartWidth / 2); xTitleEl.setAttribute('y', height - 6);
-    xTitleEl.setAttribute('text-anchor', 'middle'); xTitleEl.setAttribute('font-family', 'Bebas Neue');
-    xTitleEl.setAttribute('font-size', '11'); xTitleEl.setAttribute('letter-spacing', '0.08em');
-    xTitleEl.setAttribute('fill', 'rgba(245,240,232,0.82)'); xTitleEl.textContent = 'MATCH OUTCOME';
-    addChartEnterClass(xTitleEl, 'chart-text-enter', 260); svg.appendChild(xTitleEl);
 }
 
 function parseMatchDate(dateString) {
@@ -2761,44 +2495,6 @@ async function ensureDirectoryWritePermission(directoryHandle) {
     return false;
 }
 
-async function exportAllCharts(format, triggerButton) {
-    maybeWarnFileProtocolExportLimitations();
-
-    await ensureExportContextReady();
-    const svgElements = getExportableSvgElements();
-
-    if (!svgElements.length) {
-        return;
-    }
-
-    const originalLabel = triggerButton ? triggerButton.textContent : '';
-
-    if (triggerButton) {
-        triggerButton.disabled = true;
-        triggerButton.textContent = `Preparing ${format.toUpperCase()}...`;
-    }
-
-    try {
-        for (const svgElement of svgElements) {
-            if (format === 'png') {
-                await downloadSvgAsPng(svgElement);
-            } else {
-                await downloadSvgAsSvg(svgElement);
-            }
-
-            await waitForExportTick(90);
-        }
-    } catch (error) {
-        console.error(`Unable to export ${format.toUpperCase()} charts`, error);
-        alert(`Unable to export ${format.toUpperCase()} charts. Open the console for details.`);
-    } finally {
-        if (triggerButton) {
-            triggerButton.disabled = false;
-            triggerButton.textContent = originalLabel;
-        }
-    }
-}
-
 function getExportableSvgElements() {
     return EXPORTABLE_SVG_IDS
         .map(id => document.getElementById(id))
@@ -3101,18 +2797,6 @@ function inlineSvgComputedStyles(sourceSvg, targetSvg) {
     }
 }
 
-async function svgElementToSvgBlob(svgElement) {
-    await waitForSvgReadyForExport(svgElement);
-    const content = await serializeSvgForExport(svgElement);
-    return new Blob([content], { type: 'image/svg+xml;charset=utf-8' });
-}
-
-async function downloadSvgAsSvg(svgElement) {
-    const blob = await svgElementToSvgBlob(svgElement);
-    const fileName = `${getExportFileNameBase(svgElement)}.svg`;
-    triggerBlobDownload(blob, fileName);
-}
-
 async function svgElementToPngBlob(svgElement) {
     await waitForSvgReadyForExport(svgElement);
     try {
@@ -3162,12 +2846,6 @@ async function svgElementToPngBlob(svgElement) {
 
         throw error;
     }
-}
-
-async function downloadSvgAsPng(svgElement) {
-    const pngBlob = await svgElementToPngBlob(svgElement);
-    const fileName = `${getExportFileNameBase(svgElement)}.png`;
-    triggerBlobDownload(pngBlob, fileName);
 }
 
 function canvasToPngBlob(canvas, emptyBlobMessage = 'Unable to generate PNG image data.') {
