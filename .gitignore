@@ -18,3 +18,6 @@ Report/report_tmp.*
 __pycache__/
 .ipynb_checkpoints/
 .venv/
+
+# Local planning notes
+/Resources
